@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
@@ -23,6 +24,7 @@ import type {
 import { CATEGORY_LABELS, CRISIS_LABELS } from "@/domain/types";
 import { BangladeshGapMap } from "./BangladeshGapMap";
 import { ImpactCharts } from "./ImpactCharts";
+import { RedirectSimulatorCard } from "./RedirectSimulatorCard";
 
 export interface OverviewPayload {
   kpis: {
@@ -106,14 +108,20 @@ export interface OverviewPayload {
   }>;
 }
 
-export function PublicHubClient({ initialData }: { initialData: OverviewPayload }) {
+export function PublicHubClient({
+  initialData,
+  cacheBackend = "memory-lru",
+}: {
+  initialData: OverviewPayload;
+  cacheBackend?: string;
+}) {
   const [data] = useState<OverviewPayload>(initialData);
   const [crisisFilter, setCrisisFilter] = useState<CrisisType | "ALL">("ALL");
   const [selectedZoneId, setSelectedZoneId] = useState<string>(
     initialData.zones[0]?.zoneId ?? "zone-tahirpur"
   );
   const [matches, setMatches] = useState<ResourceMatchCandidate[]>([]);
-  const [loadingMatches, setLoadingMatches] = useState(false);
+  const [loadingMatches, setLoadingMatches] = useState(true);
 
   const filteredZones = useMemo(() => {
     if (crisisFilter === "ALL") return data.zones;
@@ -155,141 +163,173 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Compact Civic Command Hero */}
-      <section className="rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white p-6 sm:p-8 shadow-md">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                Domain C · UN SDG 17 (Target 17.17)
+      {/* Executive Command Center Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white p-6 sm:p-9 shadow-xl border border-emerald-900/50">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-teal-400/15 blur-3xl"
+        />
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
+          <div className="space-y-3.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                Domain C · UN SDG 17 · Target 17.17
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                Synthetic Bangladesh Relief Dataset
+              <span className="px-3 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
+                Synthetic Bangladesh Dataset
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-slate-200 border border-white/15">
+                <Activity className="h-3 w-3 text-emerald-400" />
+                Cache: {cacheBackend} · Rate Limit ON
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Shomonnoy (সমন্বয়): Eliminating Aid Overlap &amp; Bridging Rural Coverage Gaps
+
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Shomonnoy (সমন্বয়): Stop Aid Duplication.{" "}
+              <span className="text-emerald-300">Reach Every Remote Union.</span>
             </h1>
-            <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-              A shared multi-organization coordination hub connecting NGOs, university volunteer clubs,
-              corporate CSR teams, and field coordinators to detect duplicate relief clusters, share
-              surplus assets, and publish verifiable open impact data across Bangladesh.
+
+            <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl">
+              Real-time multi-organization coordination connecting NGOs, university volunteer clubs,
+              corporate CSR teams, and field coordinators across Bangladesh to eliminate relief
+              overlap, share surplus logistics, and publish open verifiable impact data.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 shrink-0">
+          <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
             <Link
               href="/workspace"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-950/40"
             >
               Open Role Workspace
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href="/api/export?format=csv"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm transition"
-            >
-              <Download className="h-4 w-4" />
-              Export Open CSV
-            </a>
-            <Link
-              href="/docs"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm transition"
-            >
-              Judge Guide (/docs)
-            </Link>
+            <div className="flex gap-2">
+              <a
+                href="/api/export?format=csv"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Open CSV
+              </a>
+              <Link
+                href="/docs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition"
+              >
+                Judge Guide (/docs)
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Live KPI Cards */}
+      {/* Live KPI Cards with Semantic Accent Bars */}
       <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-rose-500" />
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
             <span>Critical Gap Zones</span>
             <ShieldAlert className="h-4 w-4 text-rose-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-rose-600">
+          <p className="mt-2.5 text-3xl font-extrabold text-rose-600 tabular-nums">
             {data.kpis.criticalGapZones}
-            <span className="text-sm font-medium text-slate-400"> / {data.kpis.totalZones}</span>
+            <span className="text-sm font-semibold text-slate-400"> / {data.kpis.totalZones}</span>
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Under 35% need coverage</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Overlap Alert Zones</span>
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-violet-600" />
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>Overlap Alert Hubs</span>
             <AlertTriangle className="h-4 w-4 text-violet-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-violet-700">
+          <p className="mt-2.5 text-3xl font-extrabold text-violet-700 tabular-nums">
             {data.kpis.overservedZones}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Exceeding 110% (redirectable)</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-emerald-600" />
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
             <span>Active Partnerships</span>
             <Handshake className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-700">
+          <p className="mt-2.5 text-3xl font-extrabold text-emerald-700 tabular-nums">
             {data.kpis.activePartnerships}
-            <span className="text-xs font-semibold text-amber-600 ml-1.5">
+            <span className="text-xs font-bold text-amber-600 ml-1.5">
               +{data.kpis.pendingPartnerships} pending
             </span>
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Cross-org shared resources</p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-teal-500" />
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
             <span>Verified Partners</span>
             <Users className="h-4 w-4 text-teal-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">
+          <p className="mt-2.5 text-3xl font-extrabold text-slate-900 tabular-nums">
             {data.kpis.verifiedOrganizations}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {data.kpis.activeMissions} active missions
+            {data.kpis.activeMissions} active coordinated missions
           </p>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+        <div className="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+          <div className="absolute top-0 inset-x-0 h-1 bg-blue-600" />
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
             <span>National Coverage</span>
             <CheckCircle2 className="h-4 w-4 text-blue-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">
+          <p className="mt-2.5 text-3xl font-extrabold text-slate-900 tabular-nums">
             {data.kpis.overallCoveragePercent}%
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">
-            {data.kpis.totalDeliveredUnits.toLocaleString()} / {data.kpis.totalEffectiveNeed.toLocaleString()} units delivered
+          <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
+            {data.kpis.totalDeliveredUnits.toLocaleString()} /{" "}
+            {data.kpis.totalEffectiveNeed.toLocaleString()} units verified
           </p>
         </div>
       </section>
 
       {/* Crisis Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 mr-1">Filter Crisis Type:</span>
-        {(["ALL", "FLOOD_RELIEF", "WINTER_AID", "MEDICAL_CAMP", "SHELTER_WASH", "EDUCATION_RECOVERY"] as const).map(
-          (type) => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => setCrisisFilter(type)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                crisisFilter === type
-                  ? "bg-slate-900 text-white shadow-sm"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-              }`}
-            >
-              {type === "ALL" ? "All Crises" : CRISIS_LABELS[type]}
-            </button>
-          )
-        )}
+        <span className="text-xs font-bold text-slate-500 mr-1">Filter by Crisis Sector:</span>
+        {(
+          [
+            "ALL",
+            "FLOOD_RELIEF",
+            "WINTER_AID",
+            "MEDICAL_CAMP",
+            "SHELTER_WASH",
+            "EDUCATION_RECOVERY",
+          ] as const
+        ).map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => setCrisisFilter(type)}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              crisisFilter === type
+                ? "bg-slate-900 text-white shadow-sm"
+                : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            {type === "ALL" ? "All Sectors" : CRISIS_LABELS[type]}
+          </button>
+        ))}
       </div>
 
-      {/* Main Split: Interactive Map (7 cols) + Zone Intelligence Inspector (5 cols) */}
+      {/* Main Split: Real Leaflet Bangladesh Geo-Map (7 cols) + Zone Intelligence Inspector (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-4">
           <BangladeshGapMap
@@ -298,10 +338,10 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
             onSelectZone={setSelectedZoneId}
           />
 
-          {/* Quick Zone Selector Strip for fast mobile & keyboard navigation */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-            <p className="text-xs font-bold text-slate-700 mb-2.5">
-              Quick Inspect Zones (Sorted by Gap Severity)
+          {/* Quick Zone Selector Strip */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+            <p className="text-xs font-extrabold text-slate-700 mb-2.5">
+              Quick Inspect Zones (Ranked by Gap Severity Score)
             </p>
             <div className="flex flex-wrap gap-2">
               {filteredZones.map((z) => {
@@ -319,14 +359,14 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                     key={z.zoneId}
                     type="button"
                     onClick={() => setSelectedZoneId(z.zoneId)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                       active
-                        ? "bg-slate-900 text-white border-slate-900"
+                        ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     <span className={`h-2 w-2 rounded-full ${dotColor}`} />
-                    {z.name} ({z.coveragePercent}%)
+                    {z.name} · {z.coveragePercent}%
                   </button>
                 );
               })}
@@ -337,19 +377,25 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
         {/* Selected Zone Intelligence Sidebar */}
         {selectedZone && (
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                     <MapPin className="h-3.5 w-3.5 text-emerald-600" />
                     {selectedZone.district} District · {selectedZone.division} Division
                   </div>
-                  <h2 className="text-xl font-extrabold text-slate-900 mt-0.5">
+                  <h2 className="text-xl font-extrabold text-slate-900 mt-0.5 tracking-tight">
                     {selectedZone.name}
                   </h2>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {CRISIS_LABELS[selectedZone.crisisType]} · Access:{" "}
+                    <strong className="text-slate-700">
+                      {selectedZone.accessibilityLevel.replace("_", " ")}
+                    </strong>
+                  </p>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border shrink-0 ${
                     selectedZone.statusBand === "CRITICAL_GAP"
                       ? "bg-rose-50 text-rose-700 border-rose-200"
                       : selectedZone.statusBand === "OVERSERVED"
@@ -365,7 +411,7 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
 
               {/* Coverage Progress Bar */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="flex items-center justify-between text-xs font-bold tabular-nums">
                   <span className="text-slate-600">Need Coverage</span>
                   <span className="text-slate-900">
                     {selectedZone.coveragePercent}% ({selectedZone.totalPlannedUnits} /{" "}
@@ -374,7 +420,7 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                 </div>
                 <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
                   <div
-                    className={`h-full rounded-full transition-all ${
+                    className={`h-full rounded-full transition-all duration-500 ${
                       selectedZone.statusBand === "CRITICAL_GAP"
                         ? "bg-rose-600"
                         : selectedZone.statusBand === "OVERSERVED"
@@ -389,22 +435,22 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
               </div>
 
               {/* Key Zone Metrics */}
-              <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="grid grid-cols-3 gap-2.5 text-center tabular-nums">
                 <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] text-slate-500">Gap Severity</p>
+                  <p className="text-[11px] font-medium text-slate-500">Gap Score</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.gapSeverityScore}
                     <span className="text-xs font-normal text-slate-400">/100</span>
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] text-slate-500">Households</p>
+                  <p className="text-[11px] font-medium text-slate-500">Households</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.estimatedAffectedHouseholds.toLocaleString()}
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] text-slate-500">Active Orgs</p>
+                  <p className="text-[11px] font-medium text-slate-500">Active Orgs</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.participatingOrgCount}
                   </p>
@@ -419,7 +465,9 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                       {selectedZone.duplicationRisk} Duplication Risk Detected
                     </p>
                     <p className="mt-0.5 text-violet-800">
-                      {selectedZone.activeMissionCount} missions are clustered here ({selectedZone.coveragePercent}% coverage). Organizations can redirect surplus missions via the Coordination Workspace.
+                      {selectedZone.activeMissionCount} missions are clustered here (
+                      {selectedZone.coveragePercent}% coverage). Use the simulator below or
+                      Workspace to redirect surplus aid to nearby underserved zones.
                     </p>
                   </div>
                 </div>
@@ -435,19 +483,19 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                     No active missions yet. Urgent coordination needed!
                   </p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                     {zoneMissions.map((m) => (
                       <div
                         key={m.id}
-                        className="rounded-xl border border-slate-200 p-3 text-xs bg-slate-50/70"
+                        className="rounded-xl border border-slate-200/80 p-3 text-xs bg-slate-50/70"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-bold text-slate-900">{m.title}</p>
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-700 shrink-0">
+                          <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0 tabular-nums">
                             {m.plannedUnits} units
                           </span>
                         </div>
-                        <p className="text-slate-600 mt-1">
+                        <p className="text-slate-600 mt-1 tabular-nums">
                           {m.organizationName} · Delivered {m.deliveredUnits}/{m.plannedUnits}
                         </p>
                       </div>
@@ -456,8 +504,8 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                 )}
               </div>
 
-              {/* Algorithmic Smart Resource Matcher Preview */}
-              <div className="pt-2 border-t border-slate-100">
+              {/* Algorithmic Smart Resource Matcher with Shimmer Skeletons */}
+              <div className="pt-3 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -465,14 +513,27 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                   </h3>
                   <Link
                     href="/workspace"
-                    className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                    className="text-[11px] font-bold text-emerald-700 hover:underline"
                   >
                     Request Share →
                   </Link>
                 </div>
 
                 {loadingMatches ? (
-                  <p className="text-xs text-slate-400">Computing Haversine proximity matches...</p>
+                  <div className="space-y-2" aria-busy="true" aria-label="Loading resource matches">
+                    {[1, 2, 3].map((i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-slate-100 p-3 space-y-2 bg-slate-50/60"
+                      >
+                        <div className="flex justify-between">
+                          <div className="h-3.5 w-44 rounded skeleton-shimmer" />
+                          <div className="h-4 w-16 rounded-full skeleton-shimmer" />
+                        </div>
+                        <div className="h-3 w-56 rounded skeleton-shimmer" />
+                      </div>
+                    ))}
+                  </div>
                 ) : matches.length === 0 ? (
                   <p className="text-xs text-slate-500">No shareable resources available.</p>
                 ) : (
@@ -480,15 +541,15 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
                     {matches.map((match) => (
                       <div
                         key={match.resourceId}
-                        className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-2.5 text-xs"
+                        className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-2.5 text-xs hover:bg-emerald-50/80 transition"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-bold text-slate-900">{match.resourceTitle}</span>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0 tabular-nums">
                             {match.compatibilityScore}% Match
                           </span>
                         </div>
-                        <p className="text-slate-600 mt-0.5">
+                        <p className="text-slate-600 mt-0.5 tabular-nums">
                           {match.ownerOrgName} · {match.quantityAvailable} {match.unit} ·{" "}
                           <strong>{match.distanceKm} km</strong> away
                         </p>
@@ -502,20 +563,23 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
         )}
       </section>
 
-      {/* Live Analytics Chart */}
+      {/* Interactive "What-If" Aid Redistribution Simulator */}
+      <RedirectSimulatorCard zones={data.zones} />
+
+      {/* Dual Interactive Analytics Charts */}
       <ImpactCharts zones={data.zones} />
 
       {/* Bottom Grid: Active Partnerships + Field Ground-Truth Reports */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Package className="h-4 w-4 text-emerald-600" />
               Cross-Organization Partnerships (SDG 17.17)
             </h3>
             <Link
               href="/workspace"
-              className="text-xs font-semibold text-emerald-700 hover:underline"
+              className="text-xs font-bold text-emerald-700 hover:underline"
             >
               Manage in Workspace →
             </Link>
@@ -524,7 +588,7 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
             {data.partnerships.slice(0, 5).map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl border border-slate-200 p-3.5 text-xs space-y-1.5"
+                className="rounded-xl border border-slate-200/80 hover:border-emerald-200 p-3.5 text-xs space-y-1.5 transition"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900">
@@ -552,15 +616,15 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Radio className="h-4 w-4 text-rose-600" />
               Latest Ground-Truth Field Reports
             </h3>
             <a
               href="/api/export?format=json"
-              className="text-xs font-semibold text-slate-600 hover:underline"
+              className="text-xs font-bold text-slate-600 hover:underline"
             >
               Open JSON Feed →
             </a>
@@ -569,7 +633,7 @@ export function PublicHubClient({ initialData }: { initialData: OverviewPayload 
             {data.fieldReports.slice(0, 5).map((r) => (
               <div
                 key={r.id}
-                className="rounded-xl border border-slate-200 p-3.5 text-xs space-y-1.5"
+                className="rounded-xl border border-slate-200/80 hover:border-slate-300 p-3.5 text-xs space-y-1.5 transition"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-slate-900">

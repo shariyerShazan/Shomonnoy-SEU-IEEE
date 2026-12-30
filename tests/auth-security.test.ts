@@ -13,6 +13,12 @@ import {
   verifyPassword,
   verifySessionToken,
 } from "@/lib/auth/session";
+import {
+  buildRateLimitHeaders,
+  cacheInvalidateByPrefix,
+  distributedRateLimit,
+  getOrSetCache,
+} from "@/lib/cache/redis";
 import { checkRateLimit, escapeCsvCell } from "@/lib/security/http";
 
 describe("Auth, RBAC & Security Safeguards", () => {
@@ -102,5 +108,52 @@ describe("Auth, RBAC & Security Safeguards", () => {
         summary: "Verified 120 households needing ORS kits in remote haor.",
       }).success
     ).toBe(true);
+  });
+
+  it("caches responses with HIT/MISS telemetry and invalidates cleanly on mutation", async () => {
+    const key = `shomonnoy:test-cache:${Date.now()}`;
+    let calls = 0;
+
+    const first = await getOrSetCache(key, 30, async () => {
+      calls += 1;
+      return { value: 42 };
+    });
+    expect(first.status).toBe("MISS");
+    expect(first.value).toEqual({ value: 42 });
+    expect(calls).toBe(1);
+
+    const second = await getOrSetCache(key, 30, async () => {
+      calls += 1;
+      return { value: 99 };
+    });
+    expect(second.status).toBe("HIT");
+    expect(second.value).toEqual({ value: 42 });
+    expect(calls).toBe(1);
+
+    await cacheInvalidateByPrefix("shomonnoy:test-cache:");
+
+    const third = await getOrSetCache(key, 30, async () => {
+      calls += 1;
+      return { value: 100 };
+    });
+    expect(third.status).toBe("MISS");
+    expect(third.value).toEqual({ value: 100 });
+    expect(calls).toBe(2);
+  });
+
+  it("enforces distributed rate limit and generates standard X-RateLimit headers", async () => {
+    const id = `rl-test-${Date.now()}`;
+    const r1 = await distributedRateLimit(id, 2, 60);
+    const r2 = await distributedRateLimit(id, 2, 60);
+    const r3 = await distributedRateLimit(id, 2, 60);
+
+    expect(r1.allowed).toBe(true);
+    expect(r2.allowed).toBe(true);
+    expect(r3.allowed).toBe(false);
+
+    const headers = buildRateLimitHeaders(r3);
+    expect(headers["X-RateLimit-Limit"]).toBe("2");
+    expect(headers["X-RateLimit-Remaining"]).toBe("0");
+    expect(headers["Retry-After"]).toBeDefined();
   });
 });

@@ -87,10 +87,12 @@ npm run dev
 All 12 Bangladesh district crisis figures, 6 organizations, 15 missions, 7 shareable resource inventories, 5 demo accounts, and placeholder phone numbers (`+880-1700-000xxx`) are **100% synthetic dummy data** created strictly for safe evaluation. No real personal data (NIDs, real phone numbers, or real beneficiary records) is stored anywhere in the repository or database. All coordination algorithms, PostgreSQL persistence, RBAC checks, and open data exports are live and functional.
 
 ### Third-Party Open-Source Libraries & Services
-* **Next.js 15, React 19, TypeScript, Tailwind CSS v4** — Web framework, UI styling, and API routes.
+* **Next.js 15, React 19, TypeScript, Tailwind CSS v4** — Web framework, UI styling, shimmer loading skeletons, and API routes.
+* **Leaflet + OpenStreetMap / CARTO Basemaps** — Real interactive Bangladesh geographic map with Voyager/Clean/Command Dark styles, non-overlapping pulsing markers, and smart redirect corridors.
 * **Drizzle ORM, `pg` (`node-postgres`), Neon PostgreSQL** — Relational SQL schema, parameterized queries, and hosted Postgres persistence.
+* **Upstash Redis (`@upstash/redis`) + Built-in L1 LRU Fallback** — Dual-mode caching (`X-Cache: HIT/MISS`) with automatic write-through invalidation and distributed rate limiting (`X-RateLimit-*`).
 * **Zod, `jose`, `bcryptjs`** — Input validation, JWT sessions, and password hashing.
-* **Recharts, Lucide React** — Interactive impact charts and UI icons.
+* **Recharts, Lucide React** — Interactive Bar & Donut impact charts and UI icons.
 * **Vitest** — Repeatable automated testing framework.
 
 ### Generative AI Disclosure
@@ -101,6 +103,6 @@ All 12 Bangladesh district crisis figures, 6 organizations, 15 missions, 7 share
 ---
 
 ## Known Limitations
-* In-memory sliding-window rate limiting runs per server instance (production roadmap: distributed Redis store).
-* Stylized SVG map provides zero-dependency fast loading; future production roadmap adds union-level GeoJSON tiles and offline-first PWA sync for low-connectivity field coordinators.
+* Dual-mode Redis cache & rate limiter runs in-memory LRU when `UPSTASH_REDIS_REST_URL` is not configured, and automatically switches to distributed Upstash Redis when configured.
+* Live Leaflet map renders accurate district/upazila coordinates via CARTO/OpenStreetMap tiles; future roadmap adds union-level GeoJSON boundaries and offline-first PWA sync for low-connectivity chars.
 * Self-registration and external email verification are disabled in this preliminary build so judges can test all roles immediately using the pre-seeded credentials.

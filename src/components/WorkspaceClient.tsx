@@ -15,6 +15,7 @@ import {
   PlusCircle,
   Radio,
   RefreshCw,
+  Search,
   ShieldCheck,
   Sparkles,
   XCircle,
@@ -91,8 +92,13 @@ export function WorkspaceClient({
   const [matchZoneId, setMatchZoneId] = useState("zone-tahirpur");
   const [matchCategory, setMatchCategory] = useState("ALL");
   const [matchResults, setMatchResults] = useState<ResourceMatchCandidate[]>([]);
+  const [loadingMatches, setLoadingMatches] = useState(true);
   const [requestQtyMap, setRequestQtyMap] = useState<Record<string, number>>({});
   const [requestPurposeMap, setRequestPurposeMap] = useState<Record<string, string>>({});
+
+  // Mission Search & Filter
+  const [missionSearch, setMissionSearch] = useState("");
+  const [missionFilter, setMissionFilter] = useState<"ALL" | "OVERLAP">("ALL");
 
   // Field Report form state
   const [reportType, setReportType] = useState<"NEED_ASSESSMENT" | "DELIVERY_CHECKIN">(
@@ -109,6 +115,7 @@ export function WorkspaceClient({
 
   // Admin Audit Logs
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
+  const [loadingAudits, setLoadingAudits] = useState(false);
 
   const refreshData = useCallback(async () => {
     const res = await fetch("/api/overview", { cache: "no-store" });
@@ -141,6 +148,7 @@ export function WorkspaceClient({
   // Resource matcher whenever zone/category changes
   useEffect(() => {
     let active = true;
+    setLoadingMatches(true);
     fetch(
       `/api/resources/match?zoneId=${encodeURIComponent(matchZoneId)}&category=${encodeURIComponent(
         matchCategory
@@ -153,7 +161,10 @@ export function WorkspaceClient({
           setMatchResults(j.data.matches);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingMatches(false);
+      });
     return () => {
       active = false;
     };
@@ -162,12 +173,20 @@ export function WorkspaceClient({
   // Fetch audit logs when Admin opens Admin tab
   useEffect(() => {
     if (user?.role !== "ADMIN" || activeTab !== "admin") return;
+    let active = true;
+    setLoadingAudits(true);
     fetch("/api/admin/audit-logs", { cache: "no-store" })
       .then((r) => r.json())
       .then((j) => {
-        if (j?.ok) setAuditLogs(j.data.logs);
+        if (active && j?.ok) setAuditLogs(j.data.logs);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingAudits(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user?.role, activeTab, data]);
 
   async function quickSwitchRole(email: string, password: string) {
@@ -727,7 +746,7 @@ export function WorkspaceClient({
 
           {/* Right: Active Missions List with 1-Click Redirect for Flagged Overlap */}
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-900">
                 Active Missions Across Bangladesh ({data.missions.length})
               </h2>
@@ -736,8 +755,55 @@ export function WorkspaceClient({
               </Link>
             </div>
 
-            <div className="space-y-2.5 max-h-[560px] overflow-y-auto pr-1">
-              {data.missions.map((m) => {
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 min-w-[180px]">
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={missionSearch}
+                  onChange={(e) => setMissionSearch(e.target.value)}
+                  placeholder="Search mission, org, or district..."
+                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:border-emerald-500 outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setMissionFilter("ALL")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  missionFilter === "ALL"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                onClick={() => setMissionFilter("OVERLAP")}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  missionFilter === "OVERLAP"
+                    ? "bg-violet-700 text-white"
+                    : "bg-violet-50 text-violet-800 hover:bg-violet-100"
+                }`}
+              >
+                Overlap Alerts Only
+              </button>
+            </div>
+
+            <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              {data.missions
+                .filter((m) => {
+                  if (missionFilter === "OVERLAP" && m.overlapFlag === "NONE") return false;
+                  if (!missionSearch.trim()) return true;
+                  const q = missionSearch.toLowerCase();
+                  return (
+                    m.title.toLowerCase().includes(q) ||
+                    m.organizationName.toLowerCase().includes(q) ||
+                    m.zoneName.toLowerCase().includes(q) ||
+                    m.district.toLowerCase().includes(q)
+                  );
+                })
+                .map((m) => {
                 const canRedirect =
                   (user?.role === "ADMIN" ||
                     (user?.role === "ORGANIZATION" && user.organizationId === m.organizationId)) &&
@@ -914,7 +980,21 @@ export function WorkspaceClient({
               </div>
 
               <div className="space-y-3">
-                {matchResults.map((r) => (
+                {loadingMatches ? (
+                  <div className="space-y-3" aria-busy="true">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="rounded-xl border border-slate-100 p-4 space-y-2.5">
+                        <div className="flex justify-between">
+                          <div className="h-4 w-56 rounded skeleton-shimmer" />
+                          <div className="h-5 w-20 rounded-full skeleton-shimmer" />
+                        </div>
+                        <div className="h-3 w-72 rounded skeleton-shimmer" />
+                        <div className="h-8 w-full rounded-lg skeleton-shimmer" />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  matchResults.map((r) => (
                   <div
                     key={r.resourceId}
                     className="rounded-xl border border-slate-200 p-4 text-xs space-y-2.5"
@@ -985,7 +1065,8 @@ export function WorkspaceClient({
                       </div>
                     )}
                   </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
 
@@ -1341,7 +1422,16 @@ export function WorkspaceClient({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {auditLogs.map((log) => (
+                      {loadingAudits
+                        ? Array.from({ length: 5 }).map((_, idx) => (
+                            <tr key={`sk-${idx}`}>
+                              <td className="py-3 pr-3"><div className="h-3.5 w-28 rounded skeleton-shimmer" /></td>
+                              <td className="py-3 pr-3"><div className="h-3.5 w-36 rounded skeleton-shimmer" /></td>
+                              <td className="py-3 pr-3"><div className="h-3.5 w-20 rounded skeleton-shimmer" /></td>
+                              <td className="py-3 pr-3"><div className="h-3.5 w-64 rounded skeleton-shimmer" /></td>
+                            </tr>
+                          ))
+                        : auditLogs.map((log) => (
                         <tr key={log.id}>
                           <td className="py-2.5 pr-3 font-mono font-bold text-emerald-700">
                             {log.action}

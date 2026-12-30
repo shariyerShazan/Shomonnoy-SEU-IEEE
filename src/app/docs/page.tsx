@@ -310,10 +310,12 @@ export default function DocsPage() {
             <ul className="list-disc pl-4 space-y-1">
               <li><strong>Next.js 15 &amp; React 19:</strong> Full-stack App Router &amp; REST API handlers</li>
               <li><strong>TypeScript &amp; Tailwind CSS v4:</strong> Type safety &amp; responsive UI styling</li>
+              <li><strong>Leaflet + OpenStreetMap / CARTO Basemaps:</strong> Real interactive Bangladesh geographic map with Voyager/Clean/Dark layers &amp; redirect corridors</li>
               <li><strong>Drizzle ORM + node-postgres (pg) + Neon PostgreSQL:</strong> Relational SQL persistence</li>
+              <li><strong>Upstash Redis SDK + L1 LRU Cache:</strong> Dual-mode caching (<code>X-Cache</code>) &amp; distributed rate limiting (<code>X-RateLimit-*</code>)</li>
               <li><strong>Zod, jose, bcryptjs:</strong> Schema validation, HS256 JWT sessions, password hashing</li>
-              <li><strong>Recharts &amp; Lucide React:</strong> Interactive impact bar charts &amp; accessible icons</li>
-              <li><strong>Vitest:</strong> Automated unit &amp; API/engine test runner</li>
+              <li><strong>Recharts &amp; Lucide React:</strong> Interactive bar &amp; donut impact charts + accessible icons</li>
+              <li><strong>Vitest:</strong> Automated unit &amp; security/cache test runner</li>
             </ul>
           </div>
 
@@ -342,14 +344,14 @@ export default function DocsPage() {
         <h2 className="text-lg font-extrabold text-slate-900">6. Known Limitations &amp; Roadmap</h2>
         <ul className="list-disc pl-5 text-xs sm:text-sm text-slate-700 space-y-1.5">
           <li>
-            <strong>In-Memory Rate Limiter:</strong> The sliding-window rate limiter operates per
-            server instance; production scaling would back it with Upstash Redis.
+            <strong>Optional Redis Backend:</strong> Uses Upstash Redis automatically when{" "}
+            <code>UPSTASH_REDIS_REST_URL</code> &amp; <code>UPSTASH_REDIS_REST_TOKEN</code> are set,
+            and seamlessly falls back to an in-memory LRU TTL cache and rate limiter when omitted.
           </li>
           <li>
-            <strong>Stylized SVG Geo-Map:</strong> Uses accurate approximate district coordinates on
-            a zero-dependency SVG Bangladesh map for reliable offline/online speed; production
-            roadmap integrates Union-level GeoJSON boundaries and offline PWA caching for field
-            coordinators in low-connectivity chars.
+            <strong>Union-Level Offline PWA Sync:</strong> Current live map displays accurate
+            district/upazila coordinates via Leaflet &amp; CARTO tiles; post-hackathon roadmap adds
+            union-level GeoJSON polygons and offline IndexedDB field sync for zero-signal chars.
           </li>
           <li>
             <strong>Pre-Seeded Demo Accounts:</strong> Public self-registration and email/SMS OTP
