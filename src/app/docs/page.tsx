@@ -308,7 +308,7 @@ export default function DocsPage() {
           <div className="rounded-xl border border-slate-200 p-4 space-y-2">
             <h3 className="font-bold text-slate-900">Third-Party Open-Source Libraries &amp; Infra</h3>
             <ul className="list-disc pl-4 space-y-1">
-              <li><strong>Next.js 15 &amp; React 19:</strong> Full-stack App Router &amp; REST API handlers</li>
+              <li><strong>Next.js 16 &amp; React 19:</strong> Full-stack App Router &amp; REST API handlers</li>
               <li><strong>TypeScript &amp; Tailwind CSS v4:</strong> Type safety &amp; responsive UI styling</li>
               <li><strong>Leaflet + OpenStreetMap / Esri GIS Basemaps:</strong> Real interactive Bangladesh geographic map with Map/Clean GIS/Satellite/Dark layers &amp; redirect corridors</li>
               <li><strong>Drizzle ORM + node-postgres (pg) + Neon PostgreSQL:</strong> Relational SQL persistence</li>

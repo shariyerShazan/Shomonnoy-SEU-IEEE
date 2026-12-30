@@ -20,7 +20,7 @@ function createPool(): Pool {
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 10_000,
     ssl: connectionString.includes("sslmode=require")
-      ? { rejectUnauthorized: false }
+      ? { rejectUnauthorized: true }
       : undefined,
   });
 }

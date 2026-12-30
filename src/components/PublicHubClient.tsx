@@ -120,8 +120,10 @@ export function PublicHubClient({
   const [selectedZoneId, setSelectedZoneId] = useState<string>(
     initialData.zones[0]?.zoneId ?? "zone-tahirpur"
   );
-  const [matches, setMatches] = useState<ResourceMatchCandidate[]>([]);
-  const [loadingMatches, setLoadingMatches] = useState(true);
+  const [matchesState, setMatchesState] = useState<{
+    zoneId: string;
+    items: ResourceMatchCandidate[];
+  }>({ zoneId: "", items: [] });
 
   const filteredZones = useMemo(() => {
     if (crisisFilter === "ALL") return data.zones;
@@ -144,22 +146,29 @@ export function PublicHubClient({
   useEffect(() => {
     if (!selectedZone) return;
     let active = true;
-    setLoadingMatches(true);
-    fetch(`/api/resources/match?zoneId=${encodeURIComponent(selectedZone.zoneId)}&category=ALL`)
+    const targetId = selectedZone.zoneId;
+    fetch(`/api/resources/match?zoneId=${encodeURIComponent(targetId)}&category=ALL`)
       .then((res) => res.json())
       .then((json) => {
-        if (active && json?.ok) {
-          setMatches(json.data.matches.slice(0, 3));
+        if (active) {
+          setMatchesState({
+            zoneId: targetId,
+            items: json?.ok ? json.data.matches.slice(0, 3) : [],
+          });
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingMatches(false);
+      .catch(() => {
+        if (active) {
+          setMatchesState({ zoneId: targetId, items: [] });
+        }
       });
     return () => {
       active = false;
     };
   }, [selectedZone]);
+
+  const loadingMatches = Boolean(selectedZone && matchesState.zoneId !== selectedZone.zoneId);
+  const matches = matchesState.items;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">

@@ -91,8 +91,10 @@ export function WorkspaceClient({
   // Smart Resource Request state
   const [matchZoneId, setMatchZoneId] = useState("zone-tahirpur");
   const [matchCategory, setMatchCategory] = useState("ALL");
-  const [matchResults, setMatchResults] = useState<ResourceMatchCandidate[]>([]);
-  const [loadingMatches, setLoadingMatches] = useState(true);
+  const [matchState, setMatchState] = useState<{
+    key: string;
+    items: ResourceMatchCandidate[];
+  }>({ key: "", items: [] });
   const [requestQtyMap, setRequestQtyMap] = useState<Record<string, number>>({});
   const [requestPurposeMap, setRequestPurposeMap] = useState<Record<string, string>>({});
 
@@ -114,8 +116,10 @@ export function WorkspaceClient({
   const [reportSummary, setReportSummary] = useState("");
 
   // Admin Audit Logs
-  const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
-  const [loadingAudits, setLoadingAudits] = useState(false);
+  const [auditState, setAuditState] = useState<{
+    loaded: boolean;
+    items: AuditLogItem[];
+  }>({ loaded: false, items: [] });
 
   const refreshData = useCallback(async () => {
     const res = await fetch("/api/overview", { cache: "no-store" });
@@ -145,10 +149,11 @@ export function WorkspaceClient({
     };
   }, [missionZoneId, missionUnits, data.missions.length]);
 
+  const matchQueryKey = `${matchZoneId}:${matchCategory}:${user?.organizationId ?? "pub"}:${data.resources.length}`;
+
   // Resource matcher whenever zone/category changes
   useEffect(() => {
     let active = true;
-    setLoadingMatches(true);
     fetch(
       `/api/resources/match?zoneId=${encodeURIComponent(matchZoneId)}&category=${encodeURIComponent(
         matchCategory
@@ -157,37 +162,48 @@ export function WorkspaceClient({
     )
       .then((r) => r.json())
       .then((j) => {
-        if (active && j?.ok) {
-          setMatchResults(j.data.matches);
+        if (active) {
+          setMatchState({
+            key: matchQueryKey,
+            items: j?.ok ? j.data.matches : [],
+          });
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingMatches(false);
+      .catch(() => {
+        if (active) setMatchState({ key: matchQueryKey, items: [] });
       });
     return () => {
       active = false;
     };
-  }, [matchZoneId, matchCategory, data.resources, user?.organizationId]);
+  }, [matchZoneId, matchCategory, matchQueryKey]);
+
+  const loadingMatches = matchState.key !== matchQueryKey;
+  const matchResults = matchState.items;
 
   // Fetch audit logs when Admin opens Admin tab
   useEffect(() => {
     if (user?.role !== "ADMIN" || activeTab !== "admin") return;
     let active = true;
-    setLoadingAudits(true);
     fetch("/api/admin/audit-logs", { cache: "no-store" })
       .then((r) => r.json())
       .then((j) => {
-        if (active && j?.ok) setAuditLogs(j.data.logs);
+        if (active) {
+          setAuditState({
+            loaded: true,
+            items: j?.ok ? j.data.logs : [],
+          });
+        }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingAudits(false);
+      .catch(() => {
+        if (active) setAuditState({ loaded: true, items: [] });
       });
     return () => {
       active = false;
     };
   }, [user?.role, activeTab, data]);
+
+  const loadingAudits = user?.role === "ADMIN" && activeTab === "admin" && !auditState.loaded;
+  const auditLogs = auditState.items;
 
   async function quickSwitchRole(email: string, password: string) {
     setBusy(true);
@@ -212,6 +228,7 @@ export function WorkspaceClient({
         type: "ok",
         text: `Signed in as ${nextUser.name} (${ROLE_LABELS[nextUser.role]})`,
       });
+      window.dispatchEvent(new Event("shomonnoy-auth-changed"));
       await refreshData();
       router.refresh();
     } finally {

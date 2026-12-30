@@ -1,6 +1,6 @@
 import { redirectMissionSchema } from "@/domain/schemas";
 import { getSessionUser } from "@/lib/auth/session";
-import { handleRouteError, jsonError, jsonOk } from "@/lib/security/http";
+import { enforceRateLimit, handleRouteError, jsonError, jsonOk } from "@/lib/security/http";
 import { redirectMissionToZone } from "@/services/coordination.service";
 
 export async function PATCH(
@@ -8,9 +8,12 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const rl = await enforceRateLimit(request, "mission-redirect", 40, 60);
+    if (rl.blockedResponse) return rl.blockedResponse;
+
     const user = await getSessionUser();
     if (!user) {
-      return jsonError("Authentication required", 401);
+      return jsonError("Authentication required", 401, undefined, rl.headers);
     }
 
     const { id } = await context.params;
@@ -22,7 +25,7 @@ export async function PATCH(
       parsed.targetZoneId,
       parsed.reason
     );
-    return jsonOk(result);
+    return jsonOk(result, 200, rl.headers);
   } catch (err) {
     return handleRouteError(err);
   }

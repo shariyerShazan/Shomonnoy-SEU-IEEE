@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { SDG_METADATA } from "@/domain/types";
+import { enforceRateLimit } from "@/lib/security/http";
 
-export async function GET() {
+export async function GET(request: Request) {
+  const rl = await enforceRateLimit(request, "openapi", 120, 60);
+  if (rl.blockedResponse) return rl.blockedResponse;
   const spec = {
     openapi: "3.0.3",
     info: {
@@ -116,6 +119,6 @@ export async function GET() {
   };
 
   return NextResponse.json(spec, {
-    headers: { "Cache-Control": "public, max-age=300" },
+    headers: { ...rl.headers, "Cache-Control": "public, max-age=300" },
   });
 }

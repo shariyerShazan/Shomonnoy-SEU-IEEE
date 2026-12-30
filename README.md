@@ -87,7 +87,7 @@ npm run dev
 All 12 Bangladesh district crisis figures, 6 organizations, 15 missions, 7 shareable resource inventories, 5 demo accounts, and placeholder phone numbers (`+880-1700-000xxx`) are **100% synthetic dummy data** created strictly for safe evaluation. No real personal data (NIDs, real phone numbers, or real beneficiary records) is stored anywhere in the repository or database. All coordination algorithms, PostgreSQL persistence, RBAC checks, and open data exports are live and functional.
 
 ### Third-Party Open-Source Libraries & Services
-* **Next.js 15, React 19, TypeScript, Tailwind CSS v4** — Web framework, UI styling, shimmer loading skeletons, and API routes.
+* **Next.js 16, React 19, TypeScript, Tailwind CSS v4** — Web framework, UI styling, shimmer loading skeletons, and API routes.
 * **Leaflet + OpenStreetMap / Esri GIS Basemaps** — Real interactive Bangladesh geographic map with Map/Clean GIS/Satellite/Dark styles, non-overlapping pulsing markers, and smart redirect corridors.
 * **Drizzle ORM, `pg` (`node-postgres`), Neon PostgreSQL** — Relational SQL schema, parameterized queries, and hosted Postgres persistence.
 * **Upstash Redis (`@upstash/redis`) + Built-in L1 LRU Fallback** — Dual-mode caching (`X-Cache: HIT/MISS`) with automatic write-through invalidation and distributed rate limiting (`X-RateLimit-*`).

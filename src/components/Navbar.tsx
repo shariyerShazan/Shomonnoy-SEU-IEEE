@@ -24,22 +24,29 @@ export function Navbar() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/me", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((json) => {
-        if (active && json?.ok) {
-          setUser(json.data.user ?? null);
-        }
-      })
-      .catch(() => {});
+    const syncUser = () => {
+      fetch("/api/auth/me", { cache: "no-store" })
+        .then((res) => res.json())
+        .then((json) => {
+          if (active && json?.ok) {
+            setUser(json.data.user ?? null);
+          }
+        })
+        .catch(() => {});
+    };
+
+    syncUser();
+    window.addEventListener("shomonnoy-auth-changed", syncUser);
     return () => {
       active = false;
+      window.removeEventListener("shomonnoy-auth-changed", syncUser);
     };
   }, [pathname]);
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
+    window.dispatchEvent(new Event("shomonnoy-auth-changed"));
     router.push("/");
     router.refresh();
   }

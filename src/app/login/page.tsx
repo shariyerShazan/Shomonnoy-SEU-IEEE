@@ -27,6 +27,7 @@ export default function LoginPage() {
         setError(json.error || "Sign in failed");
         return;
       }
+      window.dispatchEvent(new Event("shomonnoy-auth-changed"));
       router.push("/workspace");
       router.refresh();
     } catch {
