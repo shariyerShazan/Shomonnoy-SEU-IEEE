@@ -2,6 +2,12 @@ import crypto from "crypto";
 import { desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import {
+  CACHE_KEYS,
+  cacheDeleteKeys,
+  cacheInvalidateByPrefix,
+  getOrSetCache,
+} from "@/lib/cache/redis";
+import {
   analyzeMissionConflict,
   computeZoneCoverageSummaries,
   matchResourcesForZone,
@@ -14,6 +20,13 @@ import type {
 
 function newId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+}
+
+export async function invalidateCoordinationCache() {
+  await Promise.all([
+    cacheDeleteKeys([CACHE_KEYS.OVERVIEW]),
+    cacheInvalidateByPrefix(CACHE_KEYS.MATCH_PREFIX),
+  ]);
 }
 
 export async function recordAuditLog(params: {
@@ -34,6 +47,10 @@ export async function recordAuditLog(params: {
     entityId: params.entityId,
     details: params.details,
   });
+}
+
+export async function getCachedOverviewData() {
+  return getOrSetCache(CACHE_KEYS.OVERVIEW, 25, getOverviewData);
 }
 
 export async function getOverviewData() {
@@ -190,6 +207,7 @@ export async function createMissionForUser(
     details: `Launched "${input.title}" (${input.plannedUnits} units) in ${zoneExists.name}. Duplication risk: ${conflict.duplicationRisk}.`,
   });
 
+  await invalidateCoordinationCache();
   return { missionId, conflict };
 }
 
@@ -246,6 +264,7 @@ export async function redirectMissionToZone(
     details: `Redirected mission "${mission.title}" to ${targetZone.name} to eliminate aid overlap.`,
   });
 
+  await invalidateCoordinationCache();
   return { missionId, targetZoneName: targetZone.name, conflict };
 }
 
@@ -297,6 +316,7 @@ export async function createShareableResource(
     details: `Listed ${input.quantityTotal} ${input.unit} of "${input.title}" staged at ${zone.name}.`,
   });
 
+  await invalidateCoordinationCache();
   return { resourceId };
 }
 
@@ -397,6 +417,7 @@ export async function requestPartnership(
     details: `Requested ${input.requestedQuantity} ${resource.unit} of "${resource.title}" for joint mission.`,
   });
 
+  await invalidateCoordinationCache();
   return { partnershipId };
 }
 
@@ -472,6 +493,7 @@ export async function decidePartnership(
     details: `Marked partnership ${partnershipId} as ${status}. ${decisionNote}`.trim(),
   });
 
+  await invalidateCoordinationCache();
   return { partnershipId, status };
 }
 
@@ -549,6 +571,7 @@ export async function submitFieldReport(
     details: `${input.reportType} submitted for ${zone.name} (gap: ${input.reportedGapUnits}, delivered: ${input.verifiedDeliveredUnits}).`,
   });
 
+  await invalidateCoordinationCache();
   return { reportId };
 }
 
@@ -587,6 +610,7 @@ export async function verifyOrganizationByAdmin(
     details: `${verified ? "Verified" : "Revoked verification for"} ${org.name}.`,
   });
 
+  await invalidateCoordinationCache();
   return { orgId, verified };
 }
 

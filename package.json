@@ -15,11 +15,14 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@types/leaflet": "^1.9.23",
+    "@upstash/redis": "^1.41.1",
     "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.44.5",
     "jose": "^6.1.0",
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.544.0",
     "next": "^15.5.4",
     "pg": "^8.16.3",

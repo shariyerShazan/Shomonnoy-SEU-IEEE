@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import {
+  buildRateLimitHeaders,
+  distributedRateLimit,
+  type RateLimitResult,
+} from "@/lib/cache/redis";
 
 interface RateBucket {
   count: number;
   resetAt: number;
 }
 
-const buckets = new Map<string, RateBucket>();
+const syncBuckets = new Map<string, RateBucket>();
 
 /**
- * Lightweight sliding-window rate limiter for auth & mutation endpoints.
+ * Synchronous in-memory rate limit helper (retained for pure unit tests).
  */
 export function checkRateLimit(
   key: string,
@@ -17,11 +22,11 @@ export function checkRateLimit(
   windowMs = 60_000
 ): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();
-  const existing = buckets.get(key);
+  const existing = syncBuckets.get(key);
 
   if (!existing || existing.resetAt <= now) {
     const next: RateBucket = { count: 1, resetAt: now + windowMs };
-    buckets.set(key, next);
+    syncBuckets.set(key, next);
     return { allowed: true, remaining: limit - 1, resetAt: next.resetAt };
   }
 
@@ -37,6 +42,36 @@ export function checkRateLimit(
   };
 }
 
+/**
+ * Distributed Redis-backed rate limit guard for API route handlers.
+ */
+export async function enforceRateLimit(
+  request: Request,
+  bucketName: string,
+  limit = 60,
+  windowSeconds = 60
+): Promise<{ result: RateLimitResult; headers: Record<string, string>; blockedResponse: NextResponse | null }> {
+  const clientId = getClientIdentifier(request);
+  const result = await distributedRateLimit(`${bucketName}:${clientId}`, limit, windowSeconds);
+  const headers = buildRateLimitHeaders(result);
+
+  if (!result.allowed) {
+    return {
+      result,
+      headers,
+      blockedResponse: NextResponse.json(
+        {
+          ok: false,
+          error: "Too many requests. Please slow down and try again shortly.",
+        },
+        { status: 429, headers }
+      ),
+    };
+  }
+
+  return { result, headers, blockedResponse: null };
+}
+
 export function getClientIdentifier(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -49,14 +84,19 @@ export function jsonOk<T>(data: T, status = 200, headers?: HeadersInit) {
   return NextResponse.json({ ok: true, data }, { status, headers });
 }
 
-export function jsonError(message: string, status = 400, details?: unknown) {
+export function jsonError(
+  message: string,
+  status = 400,
+  details?: unknown,
+  headers?: HeadersInit
+) {
   return NextResponse.json(
     {
       ok: false,
       error: message,
       ...(details !== undefined ? { details } : {}),
     },
-    { status }
+    { status, headers }
   );
 }
 
@@ -88,7 +128,9 @@ export function handleRouteError(err: unknown) {
 /**
  * Escapes CSV cell values safely and prevents CSV formula injection.
  */
-export function escapeCsvCell(value: string | number | boolean | null | undefined): string {
+export function escapeCsvCell(
+  value: string | number | boolean | null | undefined
+): string {
   const raw = value === null || value === undefined ? "" : String(value);
   const neutralized = /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(neutralized)) {

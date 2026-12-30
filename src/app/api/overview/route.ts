@@ -1,13 +1,19 @@
-import { getOverviewData } from "@/services/coordination.service";
-import { handleRouteError, jsonOk } from "@/lib/security/http";
+import { getCachedOverviewData } from "@/services/coordination.service";
+import { enforceRateLimit, handleRouteError, jsonOk } from "@/lib/security/http";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const data = await getOverviewData();
-    return jsonOk(data, 200, {
-      "Cache-Control": "no-store",
+    const rl = await enforceRateLimit(request, "overview-read", 120, 60);
+    if (rl.blockedResponse) return rl.blockedResponse;
+
+    const cached = await getCachedOverviewData();
+    return jsonOk(cached.value, 200, {
+      ...rl.headers,
+      "X-Cache": cached.status,
+      "X-Cache-Backend": cached.backend,
+      "Cache-Control": "private, max-age=10",
     });
   } catch (err) {
     return handleRouteError(err);

@@ -1,21 +1,28 @@
 import { NextResponse } from "next/server";
 import { SDG_METADATA } from "@/domain/types";
-import { escapeCsvCell, handleRouteError } from "@/lib/security/http";
-import { buildZonesCsv, getOverviewData } from "@/services/coordination.service";
+import { enforceRateLimit, escapeCsvCell, handleRouteError } from "@/lib/security/http";
+import { buildZonesCsv, getCachedOverviewData } from "@/services/coordination.service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    const rl = await enforceRateLimit(request, "export-data", 40, 60);
+    if (rl.blockedResponse) return rl.blockedResponse;
+
     const { searchParams } = new URL(request.url);
     const format = (searchParams.get("format") || "json").toLowerCase();
-    const overview = await getOverviewData();
+    const cached = await getCachedOverviewData();
+    const overview = cached.value;
 
     if (format === "csv") {
       const csv = buildZonesCsv(overview.zones, escapeCsvCell);
       return new NextResponse(csv, {
         status: 200,
         headers: {
+          ...rl.headers,
+          "X-Cache": cached.status,
+          "X-Cache-Backend": cached.backend,
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": 'attachment; filename="shomonnoy-sdg17-impact-ledger.csv"',
           "Cache-Control": "no-store",
@@ -40,6 +47,9 @@ export async function GET(request: Request) {
       {
         status: 200,
         headers: {
+          ...rl.headers,
+          "X-Cache": cached.status,
+          "X-Cache-Backend": cached.backend,
           "Content-Type": "application/json; charset=utf-8",
           "Content-Disposition": 'attachment; filename="shomonnoy-sdg17-impact-ledger.json"',
           "Cache-Control": "no-store",

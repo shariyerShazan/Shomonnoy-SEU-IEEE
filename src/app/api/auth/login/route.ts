@@ -8,8 +8,7 @@ import {
 } from "@/lib/auth/session";
 import { getDb, schema } from "@/lib/db";
 import {
-  checkRateLimit,
-  getClientIdentifier,
+  enforceRateLimit,
   handleRouteError,
   jsonError,
   jsonOk,
@@ -17,11 +16,8 @@ import {
 
 export async function POST(request: Request) {
   try {
-    const clientIp = getClientIdentifier(request);
-    const limit = checkRateLimit(`login:${clientIp}`, 30, 60_000);
-    if (!limit.allowed) {
-      return jsonError("Too many login attempts. Please wait a minute.", 429);
-    }
+    const rl = await enforceRateLimit(request, "auth-login", 25, 60);
+    if (rl.blockedResponse) return rl.blockedResponse;
 
     const body = await request.json();
     const parsed = loginSchema.parse(body);
@@ -34,12 +30,12 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (!userRow) {
-      return jsonError("Invalid email or password", 401);
+      return jsonError("Invalid email or password", 401, undefined, rl.headers);
     }
 
     const valid = await verifyPassword(parsed.password, userRow.passwordHash);
     if (!valid) {
-      return jsonError("Invalid email or password", 401);
+      return jsonError("Invalid email or password", 401, undefined, rl.headers);
     }
 
     let organizationName: string | null = null;
@@ -62,7 +58,7 @@ export async function POST(request: Request) {
     };
 
     const token = await signSessionToken(sessionUser);
-    const response = jsonOk({ user: sessionUser });
+    const response = jsonOk({ user: sessionUser }, 200, rl.headers);
     response.cookies.set({
       ...buildSessionCookieOptions(),
       value: token,
