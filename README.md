@@ -68,6 +68,9 @@ npm run dev
 # Visit http://localhost:3000 and http://localhost:3000/docs
 ```
 
+Existing deployments should run `npm run db:push` after upgrading to add the account-level
+English/Bengali language preference column before using the language selector.
+
 ---
 
 ## Architecture Overview

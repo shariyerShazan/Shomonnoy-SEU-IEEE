@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   BookOpen,
   Compass,
@@ -10,10 +10,13 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   X,
 } from "lucide-react";
-import type { SessionUser, UserRole } from "@/domain/types";
+import type { Language, SessionUser, UserRole } from "@/domain/types";
 import { ROLE_LABELS } from "@/domain/types";
+import { useLanguage } from "./LanguageProvider";
 
 const SHORT_ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Admin",
@@ -26,11 +29,105 @@ function cleanDisplayName(fullName: string): string {
   return fullName.replace(/\s*\([^)]*\)\s*/g, "").trim();
 }
 
+type Theme = "light" | "dark";
+
+function getTheme(): Theme {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function getServerTheme(): Theme {
+  return "light";
+}
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener("shomonnoy-theme-changed", onChange);
+  return () => window.removeEventListener("shomonnoy-theme-changed", onChange);
+}
+
+function ThemeButton({
+  theme,
+  onToggle,
+  t,
+}: {
+  theme: Theme;
+  onToggle: () => void;
+  t: (text: string) => string;
+}) {
+  const isDark = theme === "dark";
+  const Icon = isDark ? Sun : Moon;
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={t(isDark ? "Switch to light mode" : "Switch to dark mode")}
+      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+    >
+      <Icon className="h-3.5 w-3.5" />
+      {t(isDark ? "Light mode" : "Dark mode")}
+    </button>
+  );
+}
+
+function LanguageSelect({
+  language,
+  onChange,
+  t,
+  error,
+  ready,
+  saving,
+}: {
+  language: Language;
+  onChange: (language: Language) => void;
+  t: (text: string) => string;
+  error: string | null;
+  ready: boolean;
+  saving: boolean;
+}) {
+  return (
+    <label className="inline-flex items-center gap-1.5">
+      <span className="sr-only">{t("Language")}</span>
+      <select
+        aria-label={t("Language")}
+        aria-invalid={Boolean(error)}
+        disabled={!ready || saving}
+        title={error ?? undefined}
+        value={language}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (value === "en" || value === "bn") onChange(value);
+        }}
+        className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700"
+      >
+        <option value="en">English</option>
+        <option value="bn">বাংলা</option>
+      </select>
+      {error && <span className="sr-only" role="alert">{error}</span>}
+    </label>
+  );
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const theme = useSyncExternalStore(subscribeToTheme, getTheme, getServerTheme);
+  const {
+    language,
+    setLanguage,
+    t,
+    preferenceError,
+    preferenceReady,
+    preferenceSaving,
+  } = useLanguage();
+
+  useEffect(() => {
+    const storedTheme = window.localStorage.getItem("shomonnoy-theme");
+    const initialTheme: Theme = storedTheme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = initialTheme;
+    window.dispatchEvent(new Event("shomonnoy-theme-changed"));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +150,13 @@ export function Navbar() {
     };
   }, [pathname]);
 
+  function toggleTheme() {
+    const nextTheme: Theme = theme === "dark" ? "light" : "dark";
+    window.localStorage.setItem("shomonnoy-theme", nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.dispatchEvent(new Event("shomonnoy-theme-changed"));
+  }
+
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
@@ -71,11 +175,11 @@ export function Navbar() {
   const initial = shortName ? shortName.charAt(0).toUpperCase() : "U";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 shadow-[0_2px_14px_rgb(15_23_42_/_0.04)] backdrop-blur-md">
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-3 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white font-extrabold shadow-sm group-hover:shadow transition">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white font-extrabold shadow-sm transition group-hover:bg-emerald-800">
             স
           </span>
           <div className="leading-none">
@@ -83,20 +187,17 @@ export function Navbar() {
               <span className="font-extrabold text-slate-900 tracking-tight text-base whitespace-nowrap">
                 Shomonnoy
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                SDG 17.17
-              </span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1 hidden xl:block whitespace-nowrap">
-              Multi-Org Relief &amp; Civic Coordination
+              {t("Multi-Org Relief & Civic Coordination")}
             </p>
           </div>
         </Link>
 
         {/* Segmented Single-Row Navigation */}
         <nav
-          className="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 shrink-0"
-          aria-label="Main navigation"
+          className="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 shrink-0"
+          aria-label={t("Main navigation")}
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -106,6 +207,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
                   isActive
                     ? "bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200/80"
@@ -113,14 +215,23 @@ export function Navbar() {
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-emerald-600" : ""}`} />
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
 
         {/* Right User Session Pill */}
-        <div className="hidden md:flex items-center gap-2 shrink-0 min-w-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0 min-w-0">
+          <LanguageSelect
+            language={language}
+            onChange={(value) => void setLanguage(value)}
+            t={t}
+            error={preferenceError}
+            ready={preferenceReady}
+            saving={preferenceSaving}
+          />
+          <ThemeButton theme={theme} onToggle={toggleTheme} t={t} />
           {user ? (
             <>
               <div
@@ -138,7 +249,7 @@ export function Navbar() {
                       {shortName}
                     </span>
                     <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold whitespace-nowrap shrink-0">
-                      {SHORT_ROLE_LABELS[user.role]}
+                      {t(SHORT_ROLE_LABELS[user.role])}
                     </span>
                   </div>
                   {user.organizationName && (
@@ -154,7 +265,7 @@ export function Navbar() {
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Logout
+                {t("Logout")}
               </button>
             </>
           ) : (
@@ -163,7 +274,7 @@ export function Navbar() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm whitespace-nowrap shrink-0"
             >
               <LogIn className="h-3.5 w-3.5" />
-              Demo Login
+              {t("Demo Login")}
             </Link>
           )}
         </div>
@@ -171,9 +282,11 @@ export function Navbar() {
         {/* Mobile Hamburger */}
         <button
           type="button"
-          className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
           onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
+          aria-label={t("Toggle navigation menu")}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -181,7 +294,10 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {menuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 shadow-lg">
+        <div
+          id="mobile-navigation"
+          className="space-y-2 border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden"
+        >
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -190,6 +306,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => setMenuOpen(false)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold ${
                   isActive
@@ -198,23 +315,34 @@ export function Navbar() {
                 }`}
               >
                 <Icon className="h-4 w-4 text-emerald-600" />
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
           <div className="pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-2 pb-2">
+              <LanguageSelect
+                language={language}
+                onChange={(value) => void setLanguage(value)}
+                t={t}
+                error={preferenceError}
+                ready={preferenceReady}
+                saving={preferenceSaving}
+              />
+              <ThemeButton theme={theme} onToggle={toggleTheme} t={t} />
+            </div>
             {user ? (
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs min-w-0">
                   <p className="font-bold text-slate-900 truncate">{shortName}</p>
-                  <p className="text-slate-500 truncate">{ROLE_LABELS[user.role]}</p>
+                  <p className="text-slate-500 truncate">{t(ROLE_LABELS[user.role])}</p>
                 </div>
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 shrink-0"
                 >
-                  Logout
+                  {t("Logout")}
                 </button>
               </div>
             ) : (
@@ -224,7 +352,7 @@ export function Navbar() {
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white"
               >
                 <LogIn className="h-4 w-4" />
-                Demo Login
+                {t("Demo Login")}
               </Link>
             )}
           </div>

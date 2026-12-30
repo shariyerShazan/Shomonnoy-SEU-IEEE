@@ -5,9 +5,11 @@ import { useState } from "react";
 import { ArrowRight, KeyRound, Lock, Mail, ShieldCheck } from "lucide-react";
 import { DEMO_ACCOUNTS } from "@/lib/db/demo-accounts";
 import { ROLE_LABELS } from "@/domain/types";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,14 +26,14 @@ export default function LoginPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setError(json.error || "Sign in failed");
+        setError(t(json.error || "Sign in failed"));
         return;
       }
       window.dispatchEvent(new Event("shomonnoy-auth-changed"));
       router.push("/workspace");
       router.refresh();
     } catch {
-      setError("Network error while signing in.");
+      setError(t("Network error while signing in."));
     } finally {
       setLoadingEmail(null);
     }
@@ -45,14 +47,12 @@ export default function LoginPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Role-Based Access Control (RBAC)
+              {t("Role-Based Access Control (RBAC)")}
             </span>
-            <h1 className="text-2xl font-extrabold text-slate-900 mt-3">
-              Sign in to Shomonnoy
-            </h1>
+            <h1 className="text-2xl font-extrabold text-slate-900 mt-3">{t("Sign in to Shomonnoy")}</h1>
             <p className="text-sm text-slate-600 mt-1">
-              Use any pre-created judge demo credential below or enter credentials directly.
-              Sessions use signed <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">HttpOnly</code> JWT cookies.
+              {t("Use any pre-created judge demo credential below or enter credentials directly.")}
+              {t("Sessions use signed")} <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">HttpOnly</code> {t("JWT cookies.")}
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export default function LoginPage() {
           >
             <div>
               <label htmlFor="email" className="block text-xs font-bold text-slate-700 mb-1.5">
-                Email Address
+                {t("Email Address")}
               </label>
               <div className="relative">
                 <Mail className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -92,7 +92,7 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="password" className="block text-xs font-bold text-slate-700 mb-1.5">
-                Password
+                {t("Password")}
               </label>
               <div className="relative">
                 <Lock className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -113,7 +113,7 @@ export default function LoginPage() {
               disabled={loadingEmail !== null}
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer disabled:opacity-60"
             >
-              {loadingEmail === email && email ? "Signing in..." : "Sign In"}
+              {loadingEmail === email && email ? t("Signing in...") : t("Sign In")}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
@@ -124,10 +124,10 @@ export default function LoginPage() {
           <div>
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-emerald-600" />
-              Pre-Created Judge Demo Accounts (Instant Access)
+              {t("Pre-Created Judge Demo Accounts (Instant Access)")}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              No sign-up or email verification required. Click any role to sign in immediately and verify role-specific permissions.
+              {t("No sign-up or email verification required. Click any role to sign in immediately and verify role-specific permissions.")}
             </p>
           </div>
 
@@ -143,12 +143,12 @@ export default function LoginPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-bold text-sm text-slate-900">{acc.name}</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {ROLE_LABELS[acc.role]}
+                        {t(ROLE_LABELS[acc.role])}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600">{acc.testScope}</p>
+                    <p className="text-xs text-slate-600">{t(acc.testScope)}</p>
                     <p className="text-[11px] font-mono text-slate-500">
-                      Email: <strong className="text-slate-800">{acc.email}</strong> · Pass:{" "}
+                      {t("Email")}: <strong className="text-slate-800">{acc.email}</strong> · {t("Password")}:{" "}
                       <strong className="text-slate-800">{acc.password}</strong>
                     </p>
                   </div>
@@ -159,7 +159,7 @@ export default function LoginPage() {
                     onClick={() => submitCredentials(acc.email, acc.password)}
                     className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
                   >
-                    {isBusy ? "Signing in..." : "Login as Role"}
+                    {isBusy ? t("Signing in...") : t("Login as Role")}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>

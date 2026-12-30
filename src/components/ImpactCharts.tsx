@@ -14,38 +14,40 @@ import {
   YAxis,
 } from "recharts";
 import type { ZoneCoverageSummary } from "@/domain/types";
+import { useLanguage } from "./LanguageProvider";
 
 interface Props {
   zones: ZoneCoverageSummary[];
 }
 
 export function ImpactCharts({ zones }: Props) {
+  const { t } = useLanguage();
   const barData = zones.slice(0, 8).map((z) => ({
     name: z.district,
     fullZone: z.name,
-    Need: z.totalEffectiveNeed,
-    Planned: z.totalPlannedUnits,
-    Delivered: z.totalDeliveredUnits,
+    [t("Effective Need")]: z.totalEffectiveNeed,
+    [t("Planned Aid")]: z.totalPlannedUnits,
+    [t("Verified Delivered")]: z.totalDeliveredUnits,
   }));
 
   const bandCounts = [
     {
-      name: "Critical Gap (<35%)",
+      name: `${t("Critical Gap")} (<35%)`,
       value: zones.filter((z) => z.statusBand === "CRITICAL_GAP").length,
       color: "#e11d48",
     },
     {
-      name: "Underserved (35–69%)",
+      name: `${t("Underserved")} (35–69%)`,
       value: zones.filter((z) => z.statusBand === "UNDERSERVED").length,
       color: "#d97706",
     },
     {
-      name: "Balanced (70–110%)",
+      name: `${t("Balanced")} (70–110%)`,
       value: zones.filter((z) => z.statusBand === "BALANCED").length,
       color: "#059669",
     },
     {
-      name: "Overlap Alert (>110%)",
+      name: `${t("Overlap Alert")} (>110%)`,
       value: zones.filter((z) => z.statusBand === "OVERSERVED").length,
       color: "#7c3aed",
     },
@@ -62,10 +64,10 @@ export function ImpactCharts({ zones }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
-              Effective Need vs. Planned &amp; Verified Delivered Aid
+              {t("Effective Need vs. Planned & Verified Delivered Aid")}
             </h3>
             <p className="text-xs text-slate-500">
-              Top priority districts sorted by real-time gap severity score.
+              {t("Top priority districts sorted by real-time gap severity score.")}
             </p>
           </div>
           <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -100,9 +102,9 @@ export function ImpactCharts({ zones }: Props) {
                 labelStyle={{ color: "#94a3b8", fontWeight: 700, marginBottom: 4 }}
               />
               <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "6px" }} />
-              <Bar dataKey="Need" fill="#e11d48" radius={[5, 5, 0, 0]} name="Effective Need" />
-              <Bar dataKey="Planned" fill="#0d9488" radius={[5, 5, 0, 0]} name="Planned Aid" />
-              <Bar dataKey="Delivered" fill="#2563eb" radius={[5, 5, 0, 0]} name="Verified Delivered" />
+              <Bar dataKey={t("Effective Need")} fill="#e11d48" radius={[5, 5, 0, 0]} name={t("Effective Need")} />
+              <Bar dataKey={t("Planned Aid")} fill="#0d9488" radius={[5, 5, 0, 0]} name={t("Planned Aid")} />
+              <Bar dataKey={t("Verified Delivered")} fill="#2563eb" radius={[5, 5, 0, 0]} name={t("Verified Delivered")} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -112,10 +114,10 @@ export function ImpactCharts({ zones }: Props) {
       <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
         <div>
           <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
-            National Equity &amp; Overlap Balance
+            {t("National Equity & Overlap Balance")}
           </h3>
           <p className="text-xs text-slate-500">
-            Distribution of monitored Bangladesh zones by coordination status.
+            {t("Distribution of monitored Bangladesh zones by coordination status.")}
           </p>
         </div>
 
@@ -170,7 +172,7 @@ export function ImpactCharts({ zones }: Props) {
           </div>
 
           <div className="rounded-xl bg-violet-50 border border-violet-200/80 px-3.5 py-2.5 text-xs text-violet-950 flex items-center justify-between">
-            <span className="font-semibold">Redirectable Surplus Detected</span>
+            <span className="font-semibold">{t("Redirectable Surplus Detected")}</span>
             <span className="font-extrabold text-violet-800 tabular-nums">
               {surplusUnits.toLocaleString()} units
             </span>

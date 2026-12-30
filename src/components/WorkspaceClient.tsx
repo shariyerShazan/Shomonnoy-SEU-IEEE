@@ -28,6 +28,7 @@ import type {
 import { CATEGORY_LABELS, ROLE_LABELS } from "@/domain/types";
 import { DEMO_ACCOUNTS } from "@/lib/db/demo-accounts";
 import type { OverviewPayload } from "./PublicHubClient";
+import { useLanguage } from "./LanguageProvider";
 
 interface AuditLogItem {
   id: string;
@@ -62,6 +63,7 @@ export function WorkspaceClient({
   initialData: WorkspacePayload;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [user, setUser] = useState<SessionUser | null>(initialUser);
   const [data, setData] = useState<WorkspacePayload>(initialData);
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
@@ -216,7 +218,7 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Could not switch role" });
+        setToast({ type: "err", text: t(json.error || "Could not switch role") });
         return;
       }
       const nextUser: SessionUser = json.data.user;
@@ -226,7 +228,7 @@ export function WorkspaceClient({
       else setActiveTab("missions");
       setToast({
         type: "ok",
-        text: `Signed in as ${nextUser.name} (${ROLE_LABELS[nextUser.role]})`,
+        text: `${t("Signed in as")} ${nextUser.name} (${t(ROLE_LABELS[nextUser.role])})`,
       });
       window.dispatchEvent(new Event("shomonnoy-auth-changed"));
       await refreshData();
@@ -257,12 +259,12 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Failed to launch mission" });
+        setToast({ type: "err", text: t(json.error || "Failed to launch mission") });
         return;
       }
       setToast({
         type: "ok",
-        text: `Mission launched! Live map & gap scores updated (Duplication Risk: ${json.data.conflict.duplicationRisk}).`,
+        text: `${t("Mission launched! Live map & gap scores updated")} (${t("Duplication Risk")}: ${t(json.data.conflict.duplicationRisk)}).`,
       });
       await refreshData();
     } finally {
@@ -284,12 +286,12 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Redirect failed" });
+        setToast({ type: "err", text: t(json.error || "Redirect failed") });
         return;
       }
       setToast({
         type: "ok",
-        text: `Mission redirected to ${json.data.targetZoneName}! Overlap reduced.`,
+        text: `${t("Mission redirected to")} ${json.data.targetZoneName}! ${t("Overlap reduced.")}`,
       });
       await refreshData();
     } finally {
@@ -316,12 +318,12 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Failed to share resource" });
+        setToast({ type: "err", text: t(json.error || "Failed to share resource") });
         return;
       }
       setResTitle("");
       setResDesc("");
-      setToast({ type: "ok", text: "Surplus resource published to the shared partner pool!" });
+      setToast({ type: "ok", text: t("Surplus resource published to the shared partner pool!") });
       await refreshData();
     } finally {
       setBusy(false);
@@ -351,12 +353,12 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Could not submit partnership request" });
+        setToast({ type: "err", text: t(json.error || "Could not submit partnership request") });
         return;
       }
       setToast({
         type: "ok",
-        text: `Joint partnership request sent to ${resource.ownerOrgName}! Switch to their account to approve it.`,
+        text: `${t("Joint partnership request sent to")} ${resource.ownerOrgName}! ${t("Switch to their account to approve it.")}`,
       });
       await refreshData();
     } finally {
@@ -384,12 +386,12 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Action failed" });
+        setToast({ type: "err", text: t(json.error || "Action failed") });
         return;
       }
       setToast({
         type: "ok",
-        text: `Partnership ${status.toLowerCase()}! Resource inventory & audit log updated.`,
+        text: `${t("Partnership")} ${t(status)}! ${t("Resource inventory & audit log updated.")}`,
       });
       await refreshData();
     } finally {
@@ -418,13 +420,13 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Could not submit field report" });
+        setToast({ type: "err", text: t(json.error || "Could not submit field report") });
         return;
       }
       setReportSummary("");
       setToast({
         type: "ok",
-        text: "Ground-truth field report recorded! Zone coverage & gap scores recalculated live.",
+        text: t("Ground-truth field report recorded! Zone coverage & gap scores recalculated live."),
       });
       await refreshData();
     } finally {
@@ -443,14 +445,14 @@ export function WorkspaceClient({
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
-        setToast({ type: "err", text: json.error || "Verification update failed" });
+        setToast({ type: "err", text: t(json.error || "Verification update failed") });
         return;
       }
       setToast({
         type: "ok",
         text: verified
-          ? "Organization verified and logged in Audit Trail!"
-          : "Organization verification revoked.",
+          ? t("Organization verified and logged in Audit Trail!")
+          : t("Organization verification revoked."),
       });
       await refreshData();
     } finally {
@@ -465,44 +467,44 @@ export function WorkspaceClient({
   const criticalZones = data.zones.filter((z) => z.statusBand === "CRITICAL_GAP");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-5 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-7 lg:px-8">
       {/* Top Role Status & Quick Judge Switcher Bar */}
-      <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-extrabold text-slate-900">
-                Role-Based Coordination Workspace
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                {t("Coordination workspace")}
               </h1>
               {user && (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  {ROLE_LABELS[user.role]}
+                  {t(ROLE_LABELS[user.role])}
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-600 mt-1">
               {user
-                ? `Active session: ${user.name} (${user.email})${
+                ? `${t("Active session")}: ${user.name} (${user.email})${
                     user.organizationName ? ` · ${user.organizationName}` : ""
                   }`
-                : "Not signed in yet — pick any demo role below to test RBAC permissions live."}
+                : t("Not signed in yet — pick any demo role below to test RBAC permissions live.")}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={refreshData}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh Live DB
+              {t("Refresh Live DB")}
             </button>
             <a
               href="/api/export?format=csv"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
             >
               <Download className="h-3.5 w-3.5" />
-              Open CSV
+              {t("Open CSV")}
             </a>
           </div>
         </div>
@@ -510,7 +512,7 @@ export function WorkspaceClient({
         {/* 1-Click Judge Role Switcher */}
         <div className="pt-3 border-t border-slate-100">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-            1-Click Judge Role Switcher (Tests Server-Side RBAC &amp; Cross-Org Approval)
+            {t("1-Click Judge Role Switcher (Tests Server-Side RBAC & Cross-Org Approval)")}
           </p>
           <div className="flex flex-wrap gap-2">
             {DEMO_ACCOUNTS.map((acc) => {
@@ -527,7 +529,7 @@ export function WorkspaceClient({
                       : "bg-slate-50 text-slate-700 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50"
                   }`}
                 >
-                  {ROLE_LABELS[acc.role]}:{" "}
+                  {t(ROLE_LABELS[acc.role])}:{" "}
                   <span className="opacity-85">
                     {acc.organizationName?.split(" (")[0] ?? acc.name.split(" (")[0]}
                   </span>
@@ -553,7 +555,7 @@ export function WorkspaceClient({
             onClick={() => setToast(null)}
             className="text-xs underline ml-4 cursor-pointer"
           >
-            Dismiss
+            {t("Dismiss")}
           </button>
         </div>
       )}
@@ -562,10 +564,10 @@ export function WorkspaceClient({
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {(
           [
-            { key: "missions", label: "Mission Planner & Overlap Detector", icon: PlusCircle },
-            { key: "partnerships", label: "Shared Resource Pool & Partnerships", icon: Handshake },
-            { key: "field", label: "Field Ground-Truth Reports", icon: Radio },
-            { key: "admin", label: "Admin Governance & Audit Logs", icon: ShieldCheck },
+            { key: "missions", label: "Missions", icon: PlusCircle },
+            { key: "partnerships", label: "Resources & partnerships", icon: Handshake },
+            { key: "field", label: "Field reports", icon: Radio },
+            { key: "admin", label: "Admin logs", icon: ShieldCheck },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -574,15 +576,16 @@ export function WorkspaceClient({
             <button
               key={tab.key}
               type="button"
+              aria-pressed={active}
               onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
                 active
                   ? "bg-slate-900 text-white shadow-sm"
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
               }`}
             >
               <Icon className="h-4 w-4" />
-              {tab.label}
+              {t(tab.label)}
             </button>
           );
         })}
@@ -593,19 +596,18 @@ export function WorkspaceClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <h2 className="text-base font-bold text-slate-900">
-              Launch Mission with Live Conflict Analysis
+              {t("Launch Mission with Live Conflict Analysis")}
             </h2>
 
             {!canManageOrg ? (
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 space-y-2">
                 <p className="font-bold flex items-center gap-1.5">
                   <Lock className="h-4 w-4" />
-                  Organization or Admin Role Required
+                  {t("Organization or Admin Role Required")}
                 </p>
                 <p>
-                  You are currently{" "}
-                  {user ? `signed in as ${ROLE_LABELS[user.role]}` : "not signed in"}. Use the
-                  1-Click Role Switcher above to switch to{" "}
+                  {t("You are currently")}{" "}
+                  {user ? `${t("signed in as")} ${t(ROLE_LABELS[user.role])}` : t("not signed in")}. {t("Use the 1-Click Role Switcher above to switch to")}{" "}
                   <strong>Haor Relief Network</strong> or <strong>SEU Civic Volunteers</strong>.
                 </p>
               </div>
@@ -613,7 +615,7 @@ export function WorkspaceClient({
               <form onSubmit={handleLaunchMission} className="space-y-3.5">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Mission Title
+                    {t("Mission Title")}
                   </label>
                   <input
                     type="text"
@@ -627,7 +629,7 @@ export function WorkspaceClient({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Target Zone
+                      {t("Target Zone")}
                     </label>
                     <select
                       value={missionZoneId}
@@ -636,25 +638,25 @@ export function WorkspaceClient({
                     >
                       {data.zones.map((z) => (
                         <option key={z.zoneId} value={z.zoneId}>
-                          {z.name} ({z.coveragePercent}% cov)
+                          {z.name} ({z.coveragePercent}% {t("cov")})
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Aid Category
+                      {t("Aid Category")}
                     </label>
                     <select
                       value={missionCategory}
                       onChange={(e) => setMissionCategory(e.target.value)}
                       className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white"
                     >
-                      <option value="FOOD_WATER">Food &amp; Safe Water</option>
-                      <option value="MEDICAL">Medical &amp; ORS Kits</option>
-                      <option value="SHELTER_WINTER">Shelter &amp; Winter Aid</option>
-                      <option value="BOAT_RESCUE">Rescue Boats &amp; Transport</option>
-                      <option value="EDUCATION_TECH">Education &amp; Solar Tech</option>
+                      <option value="FOOD_WATER">{t("Food & Safe Water")}</option>
+                      <option value="MEDICAL">{t("Medical & ORS Kits")}</option>
+                      <option value="SHELTER_WINTER">{t("Shelter & Winter Aid")}</option>
+                      <option value="BOAT_RESCUE">{t("Rescue Boats & Transport")}</option>
+                      <option value="EDUCATION_TECH">{t("Education & Solar Tech")}</option>
                     </select>
                   </div>
                 </div>
@@ -662,7 +664,7 @@ export function WorkspaceClient({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Planned Aid Units
+                      {t("Planned Aid Units")}
                     </label>
                     <input
                       type="number"
@@ -675,7 +677,7 @@ export function WorkspaceClient({
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Volunteers Assigned
+                      {t("Volunteers Assigned")}
                     </label>
                     <input
                       type="number"
@@ -707,7 +709,7 @@ export function WorkspaceClient({
                       )}
                       <div>
                         <p className="font-bold">
-                          Pre-Flight Check: {conflict.duplicationRisk} Duplication Risk (
+                          {t("Pre-Flight Check")}: {t(conflict.duplicationRisk)} {t("Duplication Risk")} (
                           {conflict.currentCoveragePercent}% → {conflict.projectedCoveragePercent}%)
                         </p>
                         <p className="mt-0.5 opacity-90">
@@ -720,7 +722,7 @@ export function WorkspaceClient({
                     {conflict.suggestions.length > 0 && (
                       <div className="pt-2 border-t border-rose-200/70 space-y-1.5">
                         <p className="font-bold text-[11px] uppercase tracking-wider">
-                          Smart Redirect Recommendations (1-Click):
+                          {t("Smart Redirect Recommendations (1-Click)")}:
                         </p>
                         {conflict.suggestions.map((s) => (
                           <div
@@ -729,11 +731,11 @@ export function WorkspaceClient({
                           >
                             <div>
                               <p className="font-bold text-slate-900">
-                                {s.targetZoneName} ({s.currentCoveragePercent}% cov)
+                                {s.targetZoneName} ({s.currentCoveragePercent}% {t("cov")})
                               </p>
                               <p className="text-[11px] text-slate-600">
-                                {s.distanceKm} km away · +{s.estimatedAdditionalHouseholdsHelped}{" "}
-                                households helped
+                                {s.distanceKm} km {t("away")} · +{s.estimatedAdditionalHouseholdsHelped}{" "}
+                                {t("households helped")}
                               </p>
                             </div>
                             <button
@@ -741,7 +743,7 @@ export function WorkspaceClient({
                               onClick={() => setMissionZoneId(s.targetZoneId)}
                               className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 cursor-pointer"
                             >
-                              Switch Zone
+                              {t("Switch Zone")}
                             </button>
                           </div>
                         ))}
@@ -755,7 +757,7 @@ export function WorkspaceClient({
                   disabled={busy}
                   className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer disabled:opacity-60"
                 >
-                  {busy ? "Saving to PostgreSQL..." : "Launch Coordinated Mission"}
+                  {busy ? t("Saving to PostgreSQL...") : t("Launch Coordinated Mission")}
                 </button>
               </form>
             )}
@@ -765,10 +767,10 @@ export function WorkspaceClient({
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold text-slate-900">
-                Active Missions Across Bangladesh ({data.missions.length})
+                {t("Active Missions Across Bangladesh")} ({data.missions.length})
               </h2>
               <Link href="/" className="text-xs font-semibold text-emerald-700 hover:underline">
-                View on Live Map →
+                {t("View on Live Map →")}
               </Link>
             </div>
 
@@ -779,7 +781,7 @@ export function WorkspaceClient({
                   type="text"
                   value={missionSearch}
                   onChange={(e) => setMissionSearch(e.target.value)}
-                  placeholder="Search mission, org, or district..."
+                  placeholder={t("Search mission, org, or district...")}
                   className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:border-emerald-500 outline-none"
                 />
               </div>
@@ -792,7 +794,7 @@ export function WorkspaceClient({
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                All
+                {t("All")}
               </button>
               <button
                 type="button"
@@ -803,7 +805,7 @@ export function WorkspaceClient({
                     : "bg-violet-50 text-violet-800 hover:bg-violet-100"
                 }`}
               >
-                Overlap Alerts Only
+                {t("Overlap Alerts Only")}
               </button>
             </div>
 
@@ -844,11 +846,11 @@ export function WorkspaceClient({
                       <div className="flex items-center gap-1.5">
                         {m.overlapFlag !== "NONE" && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">
-                            {m.overlapFlag} OVERLAP
+                            {m.overlapFlag} {t("OVERLAP")}
                           </span>
                         )}
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-800">
-                          {m.deliveredUnits}/{m.plannedUnits} units
+                          {m.deliveredUnits}/{m.plannedUnits} {t("units")}
                         </span>
                       </div>
                     </div>
@@ -868,7 +870,7 @@ export function WorkspaceClient({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-800 text-white text-[11px] font-bold cursor-pointer"
                         >
                           <ArrowRightLeft className="h-3.5 w-3.5" />
-                          Redirect to {bestRedirectTarget.name} ({bestRedirectTarget.coveragePercent}% cov)
+                          {t("Redirect to")} {bestRedirectTarget.name} ({bestRedirectTarget.coveragePercent}% {t("cov")})
                         </button>
                       </div>
                     )}
@@ -887,10 +889,10 @@ export function WorkspaceClient({
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Handshake className="h-5 w-5 text-emerald-600" />
-              Joint Partnership Requests &amp; Approvals ({data.partnerships.length})
+              {t("Joint Partnership Requests & Approvals")} ({data.partnerships.length})
             </h2>
             <p className="text-xs text-slate-500">
-              Only the resource-owning organization (or Platform Admin) can approve/decline incoming requests—enforced with server-side object-level authorization.
+              {t("Only the resource-owning organization (or Platform Admin) can approve/decline incoming requests—enforced with server-side object-level authorization.")}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -922,15 +924,15 @@ export function WorkspaceClient({
                       </span>
                     </div>
                     <p className="text-slate-600">
-                      Provider: <strong>{p.providerOrgName}</strong> → Requester:{" "}
+                      {t("Provider")}: <strong>{p.providerOrgName}</strong> → {t("Requester")}:{" "}
                       <strong>{p.requesterOrgName}</strong>
                     </p>
                     <p className="text-slate-600">
-                      Target Zone: <strong>{p.targetZoneName}</strong>
+                      {t("Target Zone")}: <strong>{p.targetZoneName}</strong>
                     </p>
                     <p className="text-slate-700">{p.purpose}</p>
                     {p.decisionNote && (
-                      <p className="text-[11px] italic text-slate-500">Note: {p.decisionNote}</p>
+                      <p className="text-[11px] italic text-slate-500">{t("Note")}: {p.decisionNote}</p>
                     )}
 
                     {canDecide && (
@@ -942,7 +944,7 @@ export function WorkspaceClient({
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Approve &amp; Allocate Stock
+                          {t("Approve & Allocate Stock")}
                         </button>
                         <button
                           type="button"
@@ -951,7 +953,7 @@ export function WorkspaceClient({
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs cursor-pointer"
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          Decline
+                          {t("Decline")}
                         </button>
                       </div>
                     )}
@@ -967,7 +969,7 @@ export function WorkspaceClient({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-emerald-600" />
-                  Smart Cross-Org Resource Matcher
+                  {t("Smart Cross-Org Resource Matcher")}
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   <select
@@ -977,7 +979,7 @@ export function WorkspaceClient({
                   >
                     {data.zones.map((z) => (
                       <option key={z.zoneId} value={z.zoneId}>
-                        Target: {z.name}
+                        {t("Target")}: {z.name}
                       </option>
                     ))}
                   </select>
@@ -986,10 +988,10 @@ export function WorkspaceClient({
                     onChange={(e) => setMatchCategory(e.target.value)}
                     className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
                   >
-                    <option value="ALL">All Categories</option>
+                    <option value="ALL">{t("All Categories")}</option>
                     {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                   </select>
@@ -1020,15 +1022,15 @@ export function WorkspaceClient({
                       <div>
                         <p className="font-bold text-sm text-slate-900">{r.resourceTitle}</p>
                         <p className="text-slate-600">
-                          {r.ownerOrgName} · Available:{" "}
+                          {r.ownerOrgName} · {t("Available")}:{" "}
                           <strong>
                             {r.quantityAvailable} {r.unit}
                           </strong>{" "}
-                          · Staged at {r.stagedZoneName} ({r.distanceKm} km)
+                          · {t("Staged at")} {r.stagedZoneName} ({r.distanceKm} km)
                         </p>
                       </div>
                       <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold text-[11px] shrink-0">
-                        {r.compatibilityScore}% Match
+                        {r.compatibilityScore}% {t("Match")}
                       </span>
                     </div>
 
@@ -1057,11 +1059,11 @@ export function WorkspaceClient({
                             }))
                           }
                           className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs"
-                          aria-label="Requested quantity"
+                          aria-label={t("Requested quantity")}
                         />
                         <input
                           type="text"
-                          placeholder="Joint mission purpose..."
+                          placeholder={t("Joint mission purpose...")}
                           value={requestPurposeMap[r.resourceId] ?? ""}
                           onChange={(e) =>
                             setRequestPurposeMap((prev) => ({
@@ -1077,7 +1079,7 @@ export function WorkspaceClient({
                           onClick={() => handleRequestPartnership(r)}
                           className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shrink-0"
                         >
-                          Request Share
+                          {t("Request Share")}
                         </button>
                       </div>
                     )}
@@ -1091,17 +1093,17 @@ export function WorkspaceClient({
             <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-1.5">
                 <PackagePlus className="h-4 w-4 text-emerald-600" />
-                Publish Surplus Asset to Partner Pool
+                {t("Publish Surplus Asset to Partner Pool")}
               </h2>
               {!canManageOrg ? (
                 <p className="text-xs text-slate-500">
-                  Switch to a Partner Organization or Admin role to publish shareable assets.
+                  {t("Switch to a Partner Organization or Admin role to publish shareable assets.")}
                 </p>
               ) : (
                 <form onSubmit={handlePublishResource} className="space-y-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Resource Title
+                      {t("Resource Title")}
                     </label>
                     <input
                       type="text"
@@ -1109,14 +1111,14 @@ export function WorkspaceClient({
                       minLength={4}
                       value={resTitle}
                       onChange={(e) => setResTitle(e.target.value)}
-                      placeholder="e.g., Portable Solar Water Filters"
+                      placeholder={t("e.g., Portable Solar Water Filters")}
                       className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Category
+                        {t("Category")}
                       </label>
                       <select
                         value={resCategory}
@@ -1125,14 +1127,14 @@ export function WorkspaceClient({
                       >
                         {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                           <option key={k} value={k}>
-                            {v}
+                            {t(v)}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Staging Zone
+                        {t("Staging Zone")}
                       </label>
                       <select
                         value={resZoneId}
@@ -1150,7 +1152,7 @@ export function WorkspaceClient({
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Quantity
+                        {t("Quantity")}
                       </label>
                       <input
                         type="number"
@@ -1163,21 +1165,21 @@ export function WorkspaceClient({
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">
-                        Unit
+                        {t("Unit")}
                       </label>
                       <input
                         type="text"
                         required
                         value={resUnit}
                         onChange={(e) => setResUnit(e.target.value)}
-                        placeholder="packs / boats / blankets"
+                        placeholder={t("packs / boats / blankets")}
                         className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
                       />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Description &amp; Handoff Notes
+                      {t("Description & Handoff Notes")}
                     </label>
                     <textarea
                       required
@@ -1185,7 +1187,7 @@ export function WorkspaceClient({
                       rows={3}
                       value={resDesc}
                       onChange={(e) => setResDesc(e.target.value)}
-                      placeholder="Describe readiness, pickup point, and preferred partner use..."
+                      placeholder={t("Describe readiness, pickup point, and preferred partner use...")}
                       className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
                     />
                   </div>
@@ -1194,7 +1196,7 @@ export function WorkspaceClient({
                     disabled={busy}
                     className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer disabled:opacity-60"
                   >
-                    Publish to Shared Pool
+                    {t("Publish to Shared Pool")}
                   </button>
                 </form>
               )}
@@ -1208,13 +1210,12 @@ export function WorkspaceClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
             <h2 className="text-base font-bold text-slate-900">
-              Submit Ground-Truth Field Assessment / Check-In
+              {t("Submit Ground-Truth Field Assessment / Check-In")}
             </h2>
 
             {!canSubmitField ? (
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
-                Switch to <strong>Field Coordinator</strong> or <strong>Platform Admin</strong> using
-                the 1-Click Role Switcher above to submit live ground-truth updates.
+                {t("Switch to")} <strong>{t("Field Coordinator")}</strong> {t("or")} <strong>{t("Platform Admin")}</strong> {t("using the 1-Click Role Switcher above to submit live ground-truth updates.")}
               </div>
             ) : (
               <form onSubmit={handleSubmitFieldReport} className="space-y-3.5">
@@ -1228,7 +1229,7 @@ export function WorkspaceClient({
                         : "bg-white text-slate-700 border-slate-200"
                     }`}
                   >
-                    Report Unmet Gap
+                    {t("Report Unmet Gap")}
                   </button>
                   <button
                     type="button"
@@ -1239,12 +1240,12 @@ export function WorkspaceClient({
                         : "bg-white text-slate-700 border-slate-200"
                     }`}
                   >
-                    Verify Aid Delivery
+                    {t("Verify Aid Delivery")}
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Zone</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">{t("Zone")}</label>
                   <select
                     value={reportZoneId}
                     onChange={(e) => setReportZoneId(e.target.value)}
@@ -1252,7 +1253,7 @@ export function WorkspaceClient({
                   >
                     {data.zones.map((z) => (
                       <option key={z.zoneId} value={z.zoneId}>
-                        {z.name} ({z.coveragePercent}% cov)
+                        {z.name} ({z.coveragePercent}% {t("cov")})
                       </option>
                     ))}
                   </select>
@@ -1261,7 +1262,7 @@ export function WorkspaceClient({
                 {reportType === "DELIVERY_CHECKIN" && (
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Mission to Verify
+                      {t("Mission to Verify")}
                     </label>
                     <select
                       value={reportMissionId}
@@ -1280,7 +1281,7 @@ export function WorkspaceClient({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Urgent Category
+                      {t("Urgent Category")}
                     </label>
                     <select
                       value={reportCategory}
@@ -1289,7 +1290,7 @@ export function WorkspaceClient({
                     >
                       {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                         <option key={k} value={k}>
-                          {v}
+                          {t(v)}
                         </option>
                       ))}
                     </select>
@@ -1297,8 +1298,8 @@ export function WorkspaceClient({
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       {reportType === "NEED_ASSESSMENT"
-                        ? "Additional Gap Units"
-                        : "Verified Units Delivered"}
+                        ? t("Additional Gap Units")
+                        : t("Verified Units Delivered")}
                     </label>
                     <input
                       type="number"
@@ -1318,7 +1319,7 @@ export function WorkspaceClient({
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Field Observation Summary
+                    {t("Field Observation Summary")}
                   </label>
                   <textarea
                     required
@@ -1326,7 +1327,7 @@ export function WorkspaceClient({
                     rows={3}
                     value={reportSummary}
                     onChange={(e) => setReportSummary(e.target.value)}
-                    placeholder="e.g., Verified 120 riverside households in outer char without warm blankets..."
+                    placeholder={t("e.g., Verified 120 riverside households in outer char without warm blankets...")}
                     className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
                   />
                 </div>
@@ -1336,7 +1337,7 @@ export function WorkspaceClient({
                   disabled={busy}
                   className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer disabled:opacity-60"
                 >
-                  Submit Ground-Truth Report
+                  {t("Submit Ground-Truth Report")}
                 </button>
               </form>
             )}
@@ -1344,7 +1345,7 @@ export function WorkspaceClient({
 
           <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
             <h2 className="text-base font-bold text-slate-900">
-              Field Verification Stream ({data.fieldReports.length})
+              {t("Field Verification Stream")} ({data.fieldReports.length})
             </h2>
             {data.fieldReports.map((r) => (
               <div
@@ -1363,8 +1364,8 @@ export function WorkspaceClient({
                     }`}
                   >
                     {r.reportType === "NEED_ASSESSMENT"
-                      ? `+${r.reportedGapUnits} Need Units`
-                      : `Verified ${r.verifiedDeliveredUnits} Delivered`}
+                      ? `+${r.reportedGapUnits} ${t("Need Units")}`
+                      : `${t("Verified")} ${r.verifiedDeliveredUnits} ${t("Delivered")}`}
                   </span>
                 </div>
                 <p className="text-slate-700">{r.summary}</p>
@@ -1381,18 +1382,18 @@ export function WorkspaceClient({
             <div className="bg-white rounded-2xl border border-amber-200 p-6 text-sm text-amber-950 space-y-2">
               <p className="font-bold flex items-center gap-2">
                 <Lock className="h-4 w-4 text-amber-700" />
-                Platform Admin Access Only
+                {t("Platform Admin Access Only")}
               </p>
               <p className="text-xs text-amber-900">
-                Organization verification and immutable audit logs are strictly protected by server-side Admin RBAC. Click{" "}
-                <strong>Platform Admin</strong> in the Role Switcher above to inspect this panel.
+                {t("Organization verification and immutable audit logs are strictly protected by server-side Admin RBAC. Click")}{" "}
+                <strong>{t("Platform Admin")}</strong> {t("in the Role Switcher above to inspect this panel.")}
               </p>
             </div>
           ) : (
             <>
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <h2 className="text-base font-bold text-slate-900">
-                  Partner Organization Verification Queue ({data.organizations.length})
+                  {t("Partner Organization Verification Queue")} ({data.organizations.length})
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {data.organizations.map((org) => (
@@ -1403,7 +1404,7 @@ export function WorkspaceClient({
                       <div>
                         <p className="font-bold text-sm text-slate-900">{org.name}</p>
                         <p className="text-slate-500">
-                          {org.type} · {org.district} · {org.memberCount} members
+                          {t(org.type)} · {org.district} · {org.memberCount} {t("members")}
                         </p>
                       </div>
                       <button
@@ -1416,7 +1417,7 @@ export function WorkspaceClient({
                             : "bg-emerald-600 text-white hover:bg-emerald-700"
                         }`}
                       >
-                        {org.verified ? "Verified ✓ (Revoke)" : "Approve Verification"}
+                        {org.verified ? t("Verified ✓ (Revoke)") : t("Approve Verification")}
                       </button>
                     </div>
                   ))}
@@ -1426,16 +1427,16 @@ export function WorkspaceClient({
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
                 <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <ClipboardList className="h-5 w-5 text-emerald-600" />
-                  Immutable Governance Audit Trail ({auditLogs.length})
+                  {t("Immutable Governance Audit Trail")} ({auditLogs.length})
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">
-                        <th className="py-2 pr-3 font-bold">Action</th>
-                        <th className="py-2 pr-3 font-bold">Actor</th>
-                        <th className="py-2 pr-3 font-bold">Role</th>
-                        <th className="py-2 pr-3 font-bold">Details</th>
+                        <th className="py-2 pr-3 font-bold">{t("Action")}</th>
+                        <th className="py-2 pr-3 font-bold">{t("Actor")}</th>
+                        <th className="py-2 pr-3 font-bold">{t("Role")}</th>
+                        <th className="py-2 pr-3 font-bold">{t("Details")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">

@@ -5,7 +5,7 @@ import type { ZoneCoverageSummary } from "@/domain/types";
 
 export function BangladeshMapSkeleton() {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="surface-card overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div className="space-y-2">
           <div className="h-4 w-64 rounded-md skeleton-shimmer" />

@@ -1,4 +1,5 @@
 export type UserRole = "ADMIN" | "ORGANIZATION" | "FIELD_COORDINATOR" | "OBSERVER";
+export type Language = "en" | "bn";
 
 export type OrgType =
   | "NGO"
@@ -37,6 +38,7 @@ export interface SessionUser {
   role: UserRole;
   organizationId: string | null;
   organizationName: string | null;
+  preferredLanguage: Language;
 }
 
 export interface ZoneCoverageSummary {

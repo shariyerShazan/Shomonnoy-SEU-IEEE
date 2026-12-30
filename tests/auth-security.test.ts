@@ -3,6 +3,7 @@ import {
   createFieldReportSchema,
   createMissionSchema,
   createPartnershipSchema,
+  languagePreferenceSchema,
   loginSchema,
 } from "@/domain/schemas";
 import type { SessionUser } from "@/domain/types";
@@ -37,6 +38,7 @@ describe("Auth, RBAC & Security Safeguards", () => {
       role: "ORGANIZATION",
       organizationId: "org-haor",
       organizationName: "Haor Relief Network (Demo NGO)",
+      preferredLanguage: "bn",
     };
 
     const token = await signSessionToken(user);
@@ -55,6 +57,7 @@ describe("Auth, RBAC & Security Safeguards", () => {
       role: "OBSERVER",
       organizationId: "org-csr",
       organizationName: "CSR",
+      preferredLanguage: "en",
     };
     expect(hasRole(observer, ["ADMIN", "ORGANIZATION"])).toBe(false);
     expect(hasRole(observer, ["OBSERVER", "ADMIN"])).toBe(true);
@@ -108,6 +111,8 @@ describe("Auth, RBAC & Security Safeguards", () => {
         summary: "Verified 120 households needing ORS kits in remote haor.",
       }).success
     ).toBe(true);
+    expect(languagePreferenceSchema.safeParse({ language: "bn" }).success).toBe(true);
+    expect(languagePreferenceSchema.safeParse({ language: "fr" }).success).toBe(false);
   });
 
   it("caches responses with HIT/MISS telemetry and invalidates cleanly on mutation", async () => {

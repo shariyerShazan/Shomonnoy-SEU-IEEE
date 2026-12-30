@@ -34,6 +34,7 @@ export const users = pgTable(
     name: text("name").notNull(),
     passwordHash: text("password_hash").notNull(),
     role: text("role").notNull(), // ADMIN | ORGANIZATION | FIELD_COORDINATOR | OBSERVER
+    preferredLanguage: text("preferred_language").notNull().default("en"),
     organizationId: text("organization_id").references(() => organizations.id, {
       onDelete: "set null",
     }),

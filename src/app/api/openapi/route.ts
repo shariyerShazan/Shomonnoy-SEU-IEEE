@@ -37,6 +37,13 @@ export async function GET(request: Request) {
       "/api/auth/me": {
         get: { summary: "Inspect current authenticated user and role", tags: ["Auth"] },
       },
+      "/api/auth/preferences": {
+        put: {
+          summary: "Update current user's English or Bengali language preference",
+          tags: ["Auth"],
+          security: [{ cookieAuth: [] }],
+        },
+      },
       "/api/missions": {
         get: { summary: "List all active, planned, and redirected missions", tags: ["Missions"] },
         post: {
