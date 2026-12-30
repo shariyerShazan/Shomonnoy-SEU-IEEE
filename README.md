@@ -88,7 +88,7 @@ All 12 Bangladesh district crisis figures, 6 organizations, 15 missions, 7 share
 
 ### Third-Party Open-Source Libraries & Services
 * **Next.js 15, React 19, TypeScript, Tailwind CSS v4** — Web framework, UI styling, shimmer loading skeletons, and API routes.
-* **Leaflet + OpenStreetMap / CARTO Basemaps** — Real interactive Bangladesh geographic map with Voyager/Clean/Command Dark styles, non-overlapping pulsing markers, and smart redirect corridors.
+* **Leaflet + OpenStreetMap / Esri GIS Basemaps** — Real interactive Bangladesh geographic map with Map/Clean GIS/Satellite/Dark styles, non-overlapping pulsing markers, and smart redirect corridors.
 * **Drizzle ORM, `pg` (`node-postgres`), Neon PostgreSQL** — Relational SQL schema, parameterized queries, and hosted Postgres persistence.
 * **Upstash Redis (`@upstash/redis`) + Built-in L1 LRU Fallback** — Dual-mode caching (`X-Cache: HIT/MISS`) with automatic write-through invalidation and distributed rate limiting (`X-RateLimit-*`).
 * **Zod, `jose`, `bcryptjs`** — Input validation, JWT sessions, and password hashing.

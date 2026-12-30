@@ -7,23 +7,35 @@ import type { ZoneCoverageSummary } from "@/domain/types";
 import { CRISIS_LABELS } from "@/domain/types";
 import { haversineDistanceKm } from "@/lib/coordination/engine";
 
-type MapTheme = "voyager" | "light" | "dark";
+type MapTheme = "standard" | "clean" | "satellite" | "dark";
 
-const TILE_LAYERS: Record<MapTheme, { url: string; label: string; attribution: string }> = {
-  voyager: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    label: "Voyager",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+const TILE_LAYERS: Record<
+  MapTheme,
+  { url: string; label: string; attribution: string; maxZoom: number }
+> = {
+  standard: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    label: "Map",
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 18,
   },
-  light: {
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    label: "Clean",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+  clean: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    label: "Clean GIS",
+    attribution: "Tiles &copy; Esri — Esri, DeLorme, NAVTEQ",
+    maxZoom: 16,
+  },
+  satellite: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    label: "Satellite",
+    attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+    maxZoom: 17,
   },
   dark: {
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    label: "Command",
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    label: "Dark",
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 18,
   },
 };
 
@@ -60,7 +72,7 @@ export default function BangladeshLeafletMap({
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const corridorsLayerRef = useRef<L.LayerGroup | null>(null);
 
-  const [mapTheme, setMapTheme] = useState<MapTheme>("voyager");
+  const [mapTheme, setMapTheme] = useState<MapTheme>("standard");
   const [showCorridors, setShowCorridors] = useState(true);
   const [bandFilter, setBandFilter] = useState<"ALL" | "CRITICAL_GAP" | "OVERSERVED">("ALL");
 
@@ -69,7 +81,6 @@ export default function BangladeshLeafletMap({
     return zones.filter((z) => z.statusBand === bandFilter);
   }, [zones, bandFilter]);
 
-  // Compute smart redirect corridors from overserved hubs to nearest critical gap
   const redirectCorridors = useMemo(() => {
     const overserved = zones.filter((z) => z.statusBand === "OVERSERVED");
     const critical = zones.filter((z) => z.statusBand === "CRITICAL_GAP");
@@ -89,7 +100,6 @@ export default function BangladeshLeafletMap({
       .filter((x): x is NonNullable<typeof x> => x !== null);
   }, [zones]);
 
-  // Initialize Leaflet Map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -109,10 +119,9 @@ export default function BangladeshLeafletMap({
 
     L.control.zoom({ position: "bottomright" }).addTo(map);
 
-    const tile = L.tileLayer(TILE_LAYERS.voyager.url, {
-      attribution: TILE_LAYERS.voyager.attribution,
-      subdomains: "abcd",
-      maxZoom: 19,
+    const tile = L.tileLayer(TILE_LAYERS.standard.url, {
+      attribution: TILE_LAYERS.standard.attribution,
+      maxZoom: TILE_LAYERS.standard.maxZoom,
     }).addTo(map);
 
     tileRef.current = tile;
@@ -129,7 +138,6 @@ export default function BangladeshLeafletMap({
     };
   }, []);
 
-  // Switch basemap theme smoothly
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -139,13 +147,11 @@ export default function BangladeshLeafletMap({
     const cfg = TILE_LAYERS[mapTheme];
     tileRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
-      subdomains: "abcd",
-      maxZoom: 19,
+      maxZoom: cfg.maxZoom,
     }).addTo(map);
     tileRef.current.bringToBack();
   }, [mapTheme]);
 
-  // Render redirect corridors
   useEffect(() => {
     const layer = corridorsLayerRef.current;
     if (!layer) return;
@@ -160,8 +166,8 @@ export default function BangladeshLeafletMap({
         ],
         {
           color: "#7c3aed",
-          weight: 3,
-          opacity: 0.85,
+          weight: 3.5,
+          opacity: 0.9,
           dashArray: "7 7",
         }
       );
@@ -179,7 +185,6 @@ export default function BangladeshLeafletMap({
     }
   }, [redirectCorridors, showCorridors]);
 
-  // Render non-overlapping interactive pulsing zone markers
   useEffect(() => {
     const layer = markersLayerRef.current;
     if (!layer) return;
@@ -258,7 +263,6 @@ export default function BangladeshLeafletMap({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-      {/* Top Map Header + Controls */}
       <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -271,14 +275,13 @@ export default function BangladeshLeafletMap({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Interactive Bangladesh map powered by OpenStreetMap &amp; CARTO · Hover or click any marker
+            Interactive Bangladesh map (OpenStreetMap &amp; Esri GIS) · Hover or click any marker
           </p>
         </div>
 
-        {/* Map Style Switcher */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
           <Layers className="h-3.5 w-3.5 text-slate-500 ml-1.5 mr-0.5" />
-          {(["voyager", "light", "dark"] as const).map((t) => (
+          {(["standard", "clean", "satellite", "dark"] as const).map((t) => (
             <button
               key={t}
               type="button"
@@ -295,7 +298,6 @@ export default function BangladeshLeafletMap({
         </div>
       </div>
 
-      {/* Sub-toolbar: Quick band filters + Corridors toggle + Camera controls */}
       <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
@@ -360,11 +362,13 @@ export default function BangladeshLeafletMap({
         </div>
       </div>
 
-      {/* Real Leaflet Map Canvas */}
-      <div className="relative h-[490px] sm:h-[540px] w-full bg-slate-100">
+      <div
+        className={`relative h-[490px] sm:h-[540px] w-full bg-slate-100 ${
+          mapTheme === "dark" ? "leaflet-dark-mode" : ""
+        }`}
+      >
         <div ref={containerRef} className="h-full w-full" />
 
-        {/* Floating Glass Legend Bar */}
         <div className="pointer-events-none absolute bottom-3 left-3 right-14 z-[400] flex flex-wrap items-center gap-2">
           <div className="pointer-events-auto inline-flex flex-wrap items-center gap-3 px-3.5 py-2 rounded-xl bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-md text-[11px] font-semibold text-slate-700">
             <span className="inline-flex items-center gap-1.5">
