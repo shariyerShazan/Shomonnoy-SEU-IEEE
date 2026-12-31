@@ -5,6 +5,10 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters").max(128),
 });
 
+export const languagePreferenceSchema = z.object({
+  language: z.enum(["en", "bn"]),
+});
+
 export const resourceCategoryEnum = z.enum([
   "FOOD_WATER",
   "MEDICAL",

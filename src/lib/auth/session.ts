@@ -29,6 +29,7 @@ export async function signSessionToken(user: SessionUser): Promise<string> {
     role: user.role,
     organizationId: user.organizationId,
     organizationName: user.organizationName,
+    preferredLanguage: user.preferredLanguage,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -59,6 +60,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
         typeof payload.organizationName === "string"
           ? payload.organizationName
           : null,
+      preferredLanguage: payload.preferredLanguage === "bn" ? "bn" : "en",
     };
   } catch {
     return null;

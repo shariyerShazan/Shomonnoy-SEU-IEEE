@@ -6,6 +6,7 @@ import { Layers, LocateFixed, Route, Sparkles } from "lucide-react";
 import type { ZoneCoverageSummary } from "@/domain/types";
 import { CRISIS_LABELS } from "@/domain/types";
 import { haversineDistanceKm } from "@/lib/coordination/engine";
+import { useLanguage } from "./LanguageProvider";
 
 type MapTheme = "standard" | "clean" | "satellite" | "dark";
 
@@ -39,16 +40,19 @@ const TILE_LAYERS: Record<
   },
 };
 
-function getBandStyle(band: ZoneCoverageSummary["statusBand"]) {
+function getBandStyle(
+  band: ZoneCoverageSummary["statusBand"],
+  t: (text: string) => string
+) {
   switch (band) {
     case "CRITICAL_GAP":
-      return { bg: "#e11d48", pulse: "rgba(225, 29, 72, 0.55)", label: "Critical Gap" };
+      return { bg: "#e11d48", pulse: "rgba(225, 29, 72, 0.55)", label: t("Critical Gap") };
     case "UNDERSERVED":
-      return { bg: "#d97706", pulse: "rgba(217, 119, 6, 0.35)", label: "Underserved" };
+      return { bg: "#d97706", pulse: "rgba(217, 119, 6, 0.35)", label: t("Underserved") };
     case "BALANCED":
-      return { bg: "#059669", pulse: "rgba(5, 150, 105, 0.35)", label: "Balanced" };
+      return { bg: "#059669", pulse: "rgba(5, 150, 105, 0.35)", label: t("Balanced") };
     case "OVERSERVED":
-      return { bg: "#7c3aed", pulse: "rgba(124, 58, 237, 0.55)", label: "Overlap Alert" };
+      return { bg: "#7c3aed", pulse: "rgba(124, 58, 237, 0.55)", label: t("Overlap Alert") };
   }
 }
 
@@ -66,6 +70,7 @@ export default function BangladeshLeafletMap({
   selectedZoneId,
   onSelectZone,
 }: Props) {
+  const { t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileRef = useRef<L.TileLayer | null>(null);
@@ -174,16 +179,16 @@ export default function BangladeshLeafletMap({
 
       polyline.bindTooltip(
         `<div style="font-size:11px;line-height:1.4">
-          <div style="font-weight:800;color:#c4b5fd">Smart Redirect Corridor</div>
+          <div style="font-weight:800;color:#c4b5fd">${t("Smart Redirect Corridor")}</div>
           <div>${c.from.name} (${c.from.coveragePercent}%) &rarr; <strong>${c.to.name} (${c.to.coveragePercent}%)</strong></div>
-          <div style="color:#94a3b8;margin-top:2px">${c.distanceKm} km direct &middot; Relieves aid duplication</div>
+          <div style="color:#94a3b8;margin-top:2px">${c.distanceKm} km ${t("direct")} &middot; ${t("Relieves aid duplication")}</div>
         </div>`,
         { sticky: true, className: "shomonnoy-tooltip" }
       );
 
       polyline.addTo(layer);
     }
-  }, [redirectCorridors, showCorridors]);
+  }, [redirectCorridors, showCorridors, t]);
 
   useEffect(() => {
     const layer = markersLayerRef.current;
@@ -191,7 +196,7 @@ export default function BangladeshLeafletMap({
     layer.clearLayers();
 
     for (const zone of visibleZones) {
-      const style = getBandStyle(zone.statusBand);
+      const style = getBandStyle(zone.statusBand, t);
       const isSelected = zone.zoneId === selectedZoneId;
       const shouldPulse =
         zone.statusBand === "CRITICAL_GAP" || zone.statusBand === "OVERSERVED";
@@ -227,12 +232,12 @@ export default function BangladeshLeafletMap({
             <strong style="font-size:12px;color:#fff">${zone.name}</strong>
             <span style="padding:1px 6px;border-radius:999px;background:${style.bg};color:#fff;font-weight:700;font-size:10px">${style.label}</span>
           </div>
-          <div style="color:#cbd5e1">${zone.district}, ${zone.division} &middot; ${CRISIS_LABELS[zone.crisisType]}</div>
+          <div style="color:#cbd5e1">${zone.district}, ${zone.division} &middot; ${t(CRISIS_LABELS[zone.crisisType])}</div>
           <div style="margin-top:4px;display:flex;justify-content:space-between;color:#e2e8f0">
-            <span>Coverage: <strong>${zone.coveragePercent}%</strong></span>
-            <span>Gap Score: <strong>${zone.gapSeverityScore}/100</strong></span>
+            <span>${t("Coverage")}: <strong>${zone.coveragePercent}%</strong></span>
+            <span>${t("Gap Score")}: <strong>${zone.gapSeverityScore}/100</strong></span>
           </div>
-          <div style="color:#94a3b8;font-size:10px;margin-top:3px">Click to inspect &amp; match resources</div>
+          <div style="color:#94a3b8;font-size:10px;margin-top:3px">${t("Click to inspect & match resources")}</div>
         </div>`,
         {
           direction: "top",
@@ -248,7 +253,7 @@ export default function BangladeshLeafletMap({
 
       marker.addTo(layer);
     }
-  }, [visibleZones, selectedZoneId, onSelectZone]);
+  }, [visibleZones, selectedZoneId, onSelectZone, t]);
 
   function handleResetView() {
     mapRef.current?.flyTo(BD_CENTER, BD_ZOOM, { duration: 0.7 });
@@ -263,42 +268,42 @@ export default function BangladeshLeafletMap({
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-3 py-4 sm:px-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
-              Bangladesh Real-Time Relief &amp; Overlap Geo-Map
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
+              {t("Bangladesh Real-Time Relief & Overlap Geo-Map")}
             </h2>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live GPS
+              {t("Live GPS")}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Interactive Bangladesh map (OpenStreetMap &amp; Esri GIS) · Hover or click any marker
+            {t("Interactive Bangladesh map (OpenStreetMap & Esri GIS) · Hover or click any marker")}
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">
           <Layers className="h-3.5 w-3.5 text-slate-500 ml-1.5 mr-0.5" />
-          {(["standard", "clean", "satellite", "dark"] as const).map((t) => (
+          {(["standard", "clean", "satellite", "dark"] as const).map((tileKey) => (
             <button
-              key={t}
+              key={tileKey}
               type="button"
-              onClick={() => setMapTheme(t)}
+              onClick={() => setMapTheme(tileKey)}
               className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                mapTheme === t
+                mapTheme === tileKey
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {TILE_LAYERS[t].label}
+              {t(TILE_LAYERS[tileKey].label)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-3 py-2.5 text-xs sm:px-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -323,12 +328,16 @@ export default function BangladeshLeafletMap({
                   : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
               }`}
             >
-              {f.label}
+              {f.key === "ALL"
+                ? `${t("All")} (${zones.length})`
+                : f.key === "CRITICAL_GAP"
+                  ? `${t("Critical Gaps")} (${zones.filter((z) => z.statusBand === "CRITICAL_GAP").length})`
+                  : `${t("Overlap Alerts")} (${zones.filter((z) => z.statusBand === "OVERSERVED").length})`}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setShowCorridors((prev) => !prev)}
@@ -339,53 +348,53 @@ export default function BangladeshLeafletMap({
             }`}
           >
             <Route className="h-3.5 w-3.5" />
-            Corridors {showCorridors ? "ON" : "OFF"}
+            {t("Corridors")} {showCorridors ? t("ON") : t("OFF")}
           </button>
           <button
             type="button"
             onClick={handleFocusSelected}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer"
-            title="Zoom to selected zone"
+            title={t("Zoom to selected zone")}
           >
             <Sparkles className="h-3 w-3 text-emerald-600" />
-            Focus
+            {t("Focus")}
           </button>
           <button
             type="button"
             onClick={handleResetView}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer"
-            title="Reset full Bangladesh view"
+            title={t("Reset full Bangladesh view")}
           >
             <LocateFixed className="h-3 w-3" />
-            Reset
+            {t("Reset")}
           </button>
         </div>
       </div>
 
       <div
-        className={`relative h-[490px] sm:h-[540px] w-full bg-slate-100 ${
+        className={`relative h-[400px] w-full bg-slate-100 sm:h-[490px] md:h-[540px] ${
           mapTheme === "dark" ? "leaflet-dark-mode" : ""
         }`}
       >
         <div ref={containerRef} className="h-full w-full" />
 
-        <div className="pointer-events-none absolute bottom-3 left-3 right-14 z-[400] flex flex-wrap items-center gap-2">
-          <div className="pointer-events-auto inline-flex flex-wrap items-center gap-3 px-3.5 py-2 rounded-xl bg-white/92 backdrop-blur-md border border-slate-200/90 shadow-md text-[11px] font-semibold text-slate-700">
+        <div className="pointer-events-none absolute bottom-3 left-2 right-12 z-[400] flex flex-wrap items-center gap-2 sm:left-3 sm:right-14">
+          <div className="pointer-events-auto inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200/90 bg-white/92 px-3 py-2 text-[10px] font-semibold text-slate-700 shadow-md backdrop-blur-md sm:text-[11px]">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
-              Critical (&lt;35%)
+              {t("Critical")} (&lt;35%)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-amber-600" />
-              Underserved (35–69%)
+              {t("Underserved")} (35–69%)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-              Balanced (70–110%)
+              {t("Balanced")} (70–110%)
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />
-              Overlap (&gt;110%)
+              {t("Overlap Alert")} (&gt;110%)
             </span>
           </div>
         </div>

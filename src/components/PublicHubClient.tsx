@@ -25,6 +25,7 @@ import { CATEGORY_LABELS, CRISIS_LABELS } from "@/domain/types";
 import { BangladeshGapMap } from "./BangladeshGapMap";
 import { ImpactCharts } from "./ImpactCharts";
 import { RedirectSimulatorCard } from "./RedirectSimulatorCard";
+import { useLanguage } from "./LanguageProvider";
 
 export interface OverviewPayload {
   kpis: {
@@ -115,6 +116,7 @@ export function PublicHubClient({
   initialData: OverviewPayload;
   cacheBackend?: string;
 }) {
+  const { t } = useLanguage();
   const [data] = useState<OverviewPayload>(initialData);
   const [crisisFilter, setCrisisFilter] = useState<CrisisType | "ALL">("ALL");
   const [selectedZoneId, setSelectedZoneId] = useState<string>(
@@ -171,133 +173,108 @@ export function PublicHubClient({
   const matches = matchesState.items;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Executive Command Center Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white p-6 sm:p-9 shadow-xl border border-emerald-900/50">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-teal-400/15 blur-3xl"
-        />
-
-        <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
-          <div className="space-y-3.5 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                Domain C · UN SDG 17 · Target 17.17
-              </span>
-              <span className="px-3 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30">
-                Synthetic Bangladesh Dataset
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-slate-200 border border-white/15">
-                <Activity className="h-3 w-3 text-emerald-400" />
-                Cache: {cacheBackend} · Rate Limit ON
+    <div className="mx-auto w-full max-w-7xl px-3 py-4 space-y-4 sm:px-6 sm:py-6 sm:space-y-6 lg:px-8">
+      <section className="dashboard-hero relative overflow-hidden rounded-3xl border border-emerald-900/40 text-white">
+        <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:p-10">
+          <div className="min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-emerald-100">
+                <span className="h-2 w-2 rounded-full bg-emerald-300" />
+                {t("Bangladesh coordination hub")}
               </span>
             </div>
-
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Shomonnoy (সমন্বয়): Stop Aid Duplication.{" "}
-              <span className="text-emerald-300">Reach Every Remote Union.</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl">
-              Real-time multi-organization coordination connecting NGOs, university volunteer clubs,
-              corporate CSR teams, and field coordinators across Bangladesh to eliminate relief
-              overlap, share surplus logistics, and publish open verifiable impact data.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap lg:flex-col gap-2.5 shrink-0">
-            <Link
-              href="/workspace"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-950/40"
-            >
-              Open Role Workspace
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <div className="flex gap-2">
-              <a
-                href="/api/export?format=csv"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition"
-              >
-                <Download className="h-3.5 w-3.5" />
-                Open CSV
-              </a>
-              <Link
-                href="/docs"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-xs transition"
-              >
-                Judge Guide (/docs)
+            <div className="space-y-2">
+              <h1 className="max-w-3xl text-3xl font-bold tracking-tight leading-tight sm:text-4xl lg:text-5xl">
+                {t("Relief coordination")} <span className="text-emerald-300">{t("dashboard")}</span>
+              </h1>
+              <p className="max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
+                {t("Explore coverage gaps, track partner activity, and coordinate shared resources across Bangladesh.")}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link href="/workspace" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-300 px-4 text-sm font-bold text-emerald-950 transition hover:bg-emerald-200">
+                {t("Open workspace")} <ArrowRight className="h-4 w-4" />
               </Link>
+              <a href="/api/export?format=csv" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold transition hover:bg-white/20">
+                <Download className="h-4 w-4" /> {t("Export CSV")}
+              </a>
+              <Link href="/docs" className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-emerald-100 hover:bg-white/10">{t("Guide")}</Link>
             </div>
+          </div>
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm lg:w-60">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-100">
+              <Activity className="h-4 w-4" /> {t("National coverage")}
+            </div>
+            <p className="mt-2 text-3xl font-bold tabular-nums">{data.kpis.overallCoveragePercent}%</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+              <div className="h-full rounded-full bg-emerald-300" style={{ width: `${Math.min(100, data.kpis.overallCoveragePercent)}%` }} />
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-200">{t("Synthetic demonstration data")}</p>
+            <p className="mt-1 text-xs text-slate-300">{t("Cache:")} {cacheBackend}</p>
           </div>
         </div>
       </section>
 
       {/* Live KPI Cards with Semantic Accent Bars */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-rose-500" />
           <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Critical Gap Zones</span>
+            <span>{t("Critical Gap Zones")}</span>
             <ShieldAlert className="h-4 w-4 text-rose-600" />
           </div>
           <p className="mt-2.5 text-3xl font-extrabold text-rose-600 tabular-nums">
             {data.kpis.criticalGapZones}
             <span className="text-sm font-semibold text-slate-400"> / {data.kpis.totalZones}</span>
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Under 35% need coverage</p>
+          <p className="text-[11px] text-slate-500 mt-1">{t("Under 35% need coverage")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-violet-600" />
           <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Overlap Alert Hubs</span>
+            <span>{t("Overlap Alert Hubs")}</span>
             <AlertTriangle className="h-4 w-4 text-violet-600" />
           </div>
           <p className="mt-2.5 text-3xl font-extrabold text-violet-700 tabular-nums">
             {data.kpis.overservedZones}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Exceeding 110% (redirectable)</p>
+          <p className="text-[11px] text-slate-500 mt-1">{t("Exceeding 110% (redirectable)")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-emerald-600" />
           <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Active Partnerships</span>
+            <span>{t("Active Partnerships")}</span>
             <Handshake className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2.5 text-3xl font-extrabold text-emerald-700 tabular-nums">
             {data.kpis.activePartnerships}
             <span className="text-xs font-bold text-amber-600 ml-1.5">
-              +{data.kpis.pendingPartnerships} pending
+              +{data.kpis.pendingPartnerships} {t("pending")}
             </span>
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Cross-org shared resources</p>
+          <p className="text-[11px] text-slate-500 mt-1">{t("Cross-org shared resources")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1 bg-teal-500" />
           <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Verified Partners</span>
+            <span>{t("Verified Partners")}</span>
             <Users className="h-4 w-4 text-teal-600" />
           </div>
           <p className="mt-2.5 text-3xl font-extrabold text-slate-900 tabular-nums">
             {data.kpis.verifiedOrganizations}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {data.kpis.activeMissions} active coordinated missions
+            {data.kpis.activeMissions} {t("active coordinated missions")}
           </p>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm hover:shadow-md transition relative overflow-hidden lg:col-span-1">
           <div className="absolute top-0 inset-x-0 h-1 bg-blue-600" />
           <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>National Coverage</span>
+            <span>{t("National Coverage")}</span>
             <CheckCircle2 className="h-4 w-4 text-blue-600" />
           </div>
           <p className="mt-2.5 text-3xl font-extrabold text-slate-900 tabular-nums">
@@ -305,14 +282,14 @@ export function PublicHubClient({
           </p>
           <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
             {data.kpis.totalDeliveredUnits.toLocaleString()} /{" "}
-            {data.kpis.totalEffectiveNeed.toLocaleString()} units verified
+            {data.kpis.totalEffectiveNeed.toLocaleString()} {t("units verified")}
           </p>
         </div>
       </section>
 
       {/* Crisis Filter Chips */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-slate-500 mr-1">Filter by Crisis Sector:</span>
+        <span className="text-xs font-bold text-slate-500 mr-1">{t("Filter by Crisis Sector:")}</span>
         {(
           [
             "ALL",
@@ -326,6 +303,7 @@ export function PublicHubClient({
           <button
             key={type}
             type="button"
+            aria-pressed={crisisFilter === type}
             onClick={() => setCrisisFilter(type)}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
               crisisFilter === type
@@ -333,14 +311,14 @@ export function PublicHubClient({
                 : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50"
             }`}
           >
-            {type === "ALL" ? "All Sectors" : CRISIS_LABELS[type]}
+            {type === "ALL" ? t("All Sectors") : t(CRISIS_LABELS[type])}
           </button>
         ))}
       </div>
 
       {/* Main Split: Real Leaflet Bangladesh Geo-Map (7 cols) + Zone Intelligence Inspector (5 cols) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 space-y-4">
+        <div className="min-w-0 lg:col-span-7 space-y-4">
           <BangladeshGapMap
             zones={filteredZones}
             selectedZoneId={selectedZone?.zoneId ?? ""}
@@ -348,9 +326,9 @@ export function PublicHubClient({
           />
 
           {/* Quick Zone Selector Strip */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div className="surface-card p-4">
             <p className="text-xs font-extrabold text-slate-700 mb-2.5">
-              Quick Inspect Zones (Ranked by Gap Severity Score)
+              {t("Quick Inspect Zones (Ranked by Gap Severity Score)")}
             </p>
             <div className="flex flex-wrap gap-2">
               {filteredZones.map((z) => {
@@ -367,6 +345,7 @@ export function PublicHubClient({
                   <button
                     key={z.zoneId}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedZoneId(z.zoneId)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer tabular-nums ${
                       active
@@ -385,19 +364,19 @@ export function PublicHubClient({
 
         {/* Selected Zone Intelligence Sidebar */}
         {selectedZone && (
-          <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-4">
+          <div className="min-w-0 lg:col-span-5 space-y-4">
+            <div className="surface-card p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                     <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                    {selectedZone.district} District · {selectedZone.division} Division
+                    {selectedZone.district} {t("District")} · {selectedZone.division} {t("Division")}
                   </div>
                   <h2 className="text-xl font-extrabold text-slate-900 mt-0.5 tracking-tight">
                     {selectedZone.name}
                   </h2>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    {CRISIS_LABELS[selectedZone.crisisType]} · Access:{" "}
+                    {t(CRISIS_LABELS[selectedZone.crisisType])} · {t("Access")}:{" "}
                     <strong className="text-slate-700">
                       {selectedZone.accessibilityLevel.replace("_", " ")}
                     </strong>
@@ -414,14 +393,14 @@ export function PublicHubClient({
                           : "bg-emerald-50 text-emerald-700 border-emerald-200"
                   }`}
                 >
-                  {selectedZone.statusBand.replace("_", " ")}
+                  {t(selectedZone.statusBand.replace("_", " "))}
                 </span>
               </div>
 
               {/* Coverage Progress Bar */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs font-bold tabular-nums">
-                  <span className="text-slate-600">Need Coverage</span>
+                <div className="flex flex-col gap-1 text-xs font-bold tabular-nums min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between">
+                  <span className="text-slate-600">{t("Need Coverage")}</span>
                   <span className="text-slate-900">
                     {selectedZone.coveragePercent}% ({selectedZone.totalPlannedUnits} /{" "}
                     {selectedZone.totalEffectiveNeed} units)
@@ -444,22 +423,22 @@ export function PublicHubClient({
               </div>
 
               {/* Key Zone Metrics */}
-              <div className="grid grid-cols-3 gap-2.5 text-center tabular-nums">
+              <div className="grid grid-cols-2 gap-2.5 text-center tabular-nums sm:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] font-medium text-slate-500">Gap Score</p>
+                  <p className="text-[11px] font-medium text-slate-500">{t("Gap Score")}</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.gapSeverityScore}
                     <span className="text-xs font-normal text-slate-400">/100</span>
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] font-medium text-slate-500">Households</p>
+                  <p className="text-[11px] font-medium text-slate-500">{t("Households")}</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.estimatedAffectedHouseholds.toLocaleString()}
                   </p>
                 </div>
-                <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
-                  <p className="text-[11px] font-medium text-slate-500">Active Orgs</p>
+                <div className="col-span-2 rounded-xl bg-slate-50 border border-slate-100 p-2.5 sm:col-span-1">
+                  <p className="text-[11px] font-medium text-slate-500">{t("Active Orgs")}</p>
                   <p className="text-lg font-extrabold text-slate-900">
                     {selectedZone.participatingOrgCount}
                   </p>
@@ -471,12 +450,11 @@ export function PublicHubClient({
                   <AlertTriangle className="h-4 w-4 text-violet-700 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold">
-                      {selectedZone.duplicationRisk} Duplication Risk Detected
+                      {t(`${selectedZone.duplicationRisk} Duplication Risk Detected`)}
                     </p>
                     <p className="mt-0.5 text-violet-800">
-                      {selectedZone.activeMissionCount} missions are clustered here (
-                      {selectedZone.coveragePercent}% coverage). Use the simulator below or
-                      Workspace to redirect surplus aid to nearby underserved zones.
+                      {selectedZone.activeMissionCount} {t("missions are clustered here")} (
+                      {selectedZone.coveragePercent}% {t("coverage). Use the simulator below or Workspace to redirect surplus aid to nearby underserved zones.")}
                     </p>
                   </div>
                 </div>
@@ -485,11 +463,11 @@ export function PublicHubClient({
               {/* Active Missions in Selected Zone */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Active Missions in {selectedZone.name} ({zoneMissions.length})
+                  {t("Active Missions in")} {selectedZone.name} ({zoneMissions.length})
                 </h3>
                 {zoneMissions.length === 0 ? (
                   <p className="text-xs text-slate-500 italic">
-                    No active missions yet. Urgent coordination needed!
+                    {t("No active missions yet. Urgent coordination needed!")}
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
@@ -518,18 +496,18 @@ export function PublicHubClient({
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Smart Partner Resource Matches
+                    {t("Smart Partner Resource Matches")}
                   </h3>
                   <Link
                     href="/workspace"
                     className="text-[11px] font-bold text-emerald-700 hover:underline"
                   >
-                    Request Share →
+                    {t("Request Share →")}
                   </Link>
                 </div>
 
                 {loadingMatches ? (
-                  <div className="space-y-2" aria-busy="true" aria-label="Loading resource matches">
+                  <div className="space-y-2" aria-busy="true" aria-label={t("Loading resource matches")}>
                     {[1, 2, 3].map((i) => (
                       <div
                         key={i}
@@ -544,7 +522,7 @@ export function PublicHubClient({
                     ))}
                   </div>
                 ) : matches.length === 0 ? (
-                  <p className="text-xs text-slate-500">No shareable resources available.</p>
+                  <p className="text-xs text-slate-500">{t("No shareable resources available.")}</p>
                 ) : (
                   <div className="space-y-2">
                     {matches.map((match) => (
@@ -555,12 +533,12 @@ export function PublicHubClient({
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-bold text-slate-900">{match.resourceTitle}</span>
                           <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0 tabular-nums">
-                            {match.compatibilityScore}% Match
+                            {match.compatibilityScore}% {t("Match")}
                           </span>
                         </div>
                         <p className="text-slate-600 mt-0.5 tabular-nums">
                           {match.ownerOrgName} · {match.quantityAvailable} {match.unit} ·{" "}
-                          <strong>{match.distanceKm} km</strong> away
+                          <strong>{match.distanceKm} km</strong> {t("away")}
                         </p>
                       </div>
                     ))}
@@ -580,17 +558,17 @@ export function PublicHubClient({
 
       {/* Bottom Grid: Active Partnerships + Field Ground-Truth Reports */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="surface-card p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Package className="h-4 w-4 text-emerald-600" />
-              Cross-Organization Partnerships (SDG 17.17)
+              {t("Cross-Organization Partnerships (SDG 17.17)")}
             </h3>
             <Link
               href="/workspace"
               className="text-xs font-bold text-emerald-700 hover:underline"
             >
-              Manage in Workspace →
+              {t("Manage in Workspace →")}
             </Link>
           </div>
           <div className="space-y-3">
@@ -612,11 +590,11 @@ export function PublicHubClient({
                           : "bg-rose-100 text-rose-800"
                     }`}
                   >
-                    {p.status}
+                    {t(p.status)}
                   </span>
                 </div>
                 <p className="text-slate-600">
-                  <strong>{p.providerOrgName}</strong> → <strong>{p.requesterOrgName}</strong> for{" "}
+                  <strong>{p.providerOrgName}</strong> → <strong>{p.requesterOrgName}</strong> {t("for")}{" "}
                   <span className="font-semibold text-slate-800">{p.targetZoneName}</span>
                 </p>
                 <p className="text-slate-500">{p.purpose}</p>
@@ -625,17 +603,17 @@ export function PublicHubClient({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-4">
+        <div className="surface-card p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <Radio className="h-4 w-4 text-rose-600" />
-              Latest Ground-Truth Field Reports
+              {t("Latest Ground-Truth Field Reports")}
             </h3>
             <a
               href="/api/export?format=json"
               className="text-xs font-bold text-slate-600 hover:underline"
             >
-              Open JSON Feed →
+              {t("Open JSON Feed →")}
             </a>
           </div>
           <div className="space-y-3">
@@ -656,15 +634,17 @@ export function PublicHubClient({
                     }`}
                   >
                     {r.reportType === "NEED_ASSESSMENT"
-                      ? `+${r.reportedGapUnits} Gap Units`
-                      : `Verified ${r.verifiedDeliveredUnits} Delivered`}
+                      ? `+${r.reportedGapUnits} ${t("Gap Units")}`
+                      : `${t("Verified")} ${r.verifiedDeliveredUnits} ${t("Delivered")}`}
                   </span>
                 </div>
                 <p className="text-slate-500">
-                  Category:{" "}
+                  {t("Category:")}{" "}
                   <strong className="text-slate-700">
-                    {CATEGORY_LABELS[r.urgentCategory as keyof typeof CATEGORY_LABELS] ??
-                      r.urgentCategory}
+                    {t(
+                      CATEGORY_LABELS[r.urgentCategory as keyof typeof CATEGORY_LABELS] ??
+                        r.urgentCategory
+                    )}
                   </strong>
                 </p>
                 <p className="text-slate-700 leading-relaxed">{r.summary}</p>

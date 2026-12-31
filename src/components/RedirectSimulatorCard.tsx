@@ -5,12 +5,14 @@ import { useMemo, useState } from "react";
 import { ArrowRight, ArrowRightLeft, Sliders, Sparkles, TrendingUp } from "lucide-react";
 import type { ZoneCoverageSummary } from "@/domain/types";
 import { haversineDistanceKm } from "@/lib/coordination/engine";
+import { useLanguage } from "./LanguageProvider";
 
 interface Props {
   zones: ZoneCoverageSummary[];
 }
 
 export function RedirectSimulatorCard({ zones }: Props) {
+  const { t } = useLanguage();
   const overservedZones = useMemo(
     () => zones.filter((z) => z.statusBand === "OVERSERVED"),
     [zones]
@@ -53,13 +55,13 @@ export function RedirectSimulatorCard({ zones }: Props) {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-bold">
             <Sparkles className="h-3.5 w-3.5" />
-            Interactive &ldquo;What-If&rdquo; Aid Redistribution Simulator
+            {t("Interactive “What-If” Aid Redistribution Simulator")}
           </div>
           <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
-            See How Eliminating Overlap Rescues Underserved Households Instantly
+            {t("See How Eliminating Overlap Rescues Underserved Households Instantly")}
           </h2>
           <p className="text-xs text-slate-600">
-            Slide to simulate redirecting overlapping relief units from a saturated hub to a remote critical-gap zone.
+            {t("Slide to simulate redirecting overlapping relief units from a saturated hub to a remote critical-gap zone.")}
           </p>
         </div>
 
@@ -67,7 +69,7 @@ export function RedirectSimulatorCard({ zones }: Props) {
           href="/workspace"
           className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
         >
-          Execute Real Redirect in Workspace
+          {t("Execute Real Redirect in Workspace")}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -78,7 +80,7 @@ export function RedirectSimulatorCard({ zones }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-violet-700 mb-1">
-                From Overserved Hub
+                {t("From Overserved Hub")}
               </label>
               <select
                 value={source.zoneId}
@@ -95,7 +97,7 @@ export function RedirectSimulatorCard({ zones }: Props) {
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1">
-                To Critical-Gap Zone
+                {t("To Critical-Gap Zone")}
               </label>
               <select
                 value={target.zoneId}
@@ -115,10 +117,10 @@ export function RedirectSimulatorCard({ zones }: Props) {
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-700 flex items-center gap-1.5">
                 <Sliders className="h-3.5 w-3.5 text-indigo-600" />
-                Units to Redirect
+                {t("Units to Redirect")}
               </span>
               <span className="font-extrabold text-indigo-700 tabular-nums">
-                {clampedUnits} aid units
+                {clampedUnits} {t("aid units")}
               </span>
             </div>
             <input
@@ -132,9 +134,9 @@ export function RedirectSimulatorCard({ zones }: Props) {
               className="w-full accent-emerald-600 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-slate-400 font-medium">
-              <span>50 units</span>
-              <span>Corridor: {distanceKm} km direct</span>
-              <span>{maxShift} units</span>
+              <span>50 {t("aid units")}</span>
+              <span>{t("Corridor:")} {distanceKm} km {t("direct")}</span>
+              <span>{maxShift} {t("aid units")}</span>
             </div>
           </div>
         </div>
@@ -143,7 +145,7 @@ export function RedirectSimulatorCard({ zones }: Props) {
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
             <p className="text-[11px] font-bold text-violet-700 uppercase tracking-wider">
-              {source.district} Overlap
+              {source.district} {t("Overlap")}
             </p>
             <div className="flex items-baseline gap-2 tabular-nums">
               <span className="text-sm font-bold text-slate-400 line-through">
@@ -159,13 +161,13 @@ export function RedirectSimulatorCard({ zones }: Props) {
               />
             </div>
             <p className="text-[11px] text-slate-500">
-              {sourceAfterPct <= 110 ? "Overlap waste eliminated!" : "Overlap significantly reduced"}
+              {t(sourceAfterPct <= 110 ? "Overlap waste eliminated!" : "Overlap significantly reduced")}
             </p>
           </div>
 
           <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
             <p className="text-[11px] font-bold text-rose-700 uppercase tracking-wider">
-              {target.district} Relief Boost
+              {target.district} {t("Relief Boost")}
             </p>
             <div className="flex items-baseline gap-2 tabular-nums">
               <span className="text-sm font-bold text-rose-500">{target.coveragePercent}%</span>
@@ -179,20 +181,20 @@ export function RedirectSimulatorCard({ zones }: Props) {
               />
             </div>
             <p className="text-[11px] text-slate-500">
-              +{targetAfterPct - target.coveragePercent}% coverage jump
+              +{targetAfterPct - target.coveragePercent}% {t("coverage jump")}
             </p>
           </div>
 
           <div className="rounded-xl bg-emerald-950 text-white p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between text-[11px] font-bold text-emerald-300">
-              <span>Net New Impact</span>
+              <span>{t("Net New Impact")}</span>
               <TrendingUp className="h-4 w-4" />
             </div>
             <p className="text-3xl font-extrabold tabular-nums mt-2">
               +{newlyReachedHouseholds}
             </p>
             <p className="text-[11px] text-emerald-200 mt-1">
-              Additional underserved households reached with zero extra budget
+              {t("Additional underserved households reached with zero extra budget")}
             </p>
           </div>
         </div>

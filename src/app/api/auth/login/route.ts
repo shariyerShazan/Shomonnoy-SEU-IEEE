@@ -55,6 +55,7 @@ export async function POST(request: Request) {
       role: userRow.role as UserRole,
       organizationId: userRow.organizationId,
       organizationName,
+      preferredLanguage: userRow.preferredLanguage === "bn" ? "bn" : "en",
     };
 
     const token = await signSessionToken(sessionUser);
