@@ -20,7 +20,7 @@ import {
   distributedRateLimit,
   getOrSetCache,
 } from "@/lib/cache/redis";
-import { checkRateLimit, escapeCsvCell } from "@/lib/security/http";
+import { checkRateLimit, escapeCsvCell, handleRouteError } from "@/lib/security/http";
 
 describe("Auth, RBAC & Security Safeguards", () => {
   it("hashes and verifies bcrypt passwords accurately", async () => {
@@ -160,5 +160,17 @@ describe("Auth, RBAC & Security Safeguards", () => {
     expect(headers["X-RateLimit-Limit"]).toBe("2");
     expect(headers["X-RateLimit-Remaining"]).toBe("0");
     expect(headers["Retry-After"]).toBeDefined();
+  });
+
+  it("sanitizes internal SQL / Drizzle errors so raw queries never leak to clients", async () => {
+    const dbErr = new Error(
+      'Failed query: select "id", "email", "password_hash" from "users" where "users"."email" = $1'
+    );
+    const res = handleRouteError(dbErr);
+    expect(res.status).toBe(503);
+    const body = (await res.json()) as { ok: boolean; error: string };
+    expect(body.ok).toBe(false);
+    expect(body.error).not.toContain("select");
+    expect(body.error).not.toContain("password_hash");
   });
 });

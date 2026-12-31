@@ -51,7 +51,7 @@ export default function LoginPage() {
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900 mt-3">{t("Sign in to Shomonnoy")}</h1>
             <p className="text-sm text-slate-600 mt-1">
-              {t("Use any pre-created judge demo credential below or enter credentials directly.")}
+              {t("Use any pre-created judge demo credential below or enter credentials directly.")}{" "}
               {t("Sessions use signed")} <code className="text-xs bg-slate-100 px-1 py-0.5 rounded">HttpOnly</code> {t("JWT cookies.")}
             </p>
           </div>

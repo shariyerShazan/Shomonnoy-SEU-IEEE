@@ -109,18 +109,34 @@ export function handleRouteError(err: unknown) {
     );
   }
   if (err instanceof Error) {
-    const safeMsg =
-      err.message.includes("DATABASE_URL") || err.message.includes("connect")
-        ? "Database service temporarily unavailable"
-        : err.message;
-    const status = err.message.startsWith("FORBIDDEN:")
-      ? 403
-      : err.message.startsWith("NOT_FOUND:")
-        ? 404
-        : err.message.startsWith("CONFLICT:")
-          ? 409
-          : 400;
-    return jsonError(safeMsg.replace(/^(FORBIDDEN|NOT_FOUND|CONFLICT):\s*/, ""), status);
+    if (err.message.startsWith("FORBIDDEN:")) {
+      return jsonError(err.message.replace(/^FORBIDDEN:\s*/, ""), 403);
+    }
+    if (err.message.startsWith("NOT_FOUND:")) {
+      return jsonError(err.message.replace(/^NOT_FOUND:\s*/, ""), 404);
+    }
+    if (err.message.startsWith("CONFLICT:")) {
+      return jsonError(err.message.replace(/^CONFLICT:\s*/, ""), 409);
+    }
+
+    // Never expose raw SQL queries, Drizzle stack details, or internal DB errors to clients
+    const looksInternal =
+      err.name === "DrizzleQueryError" ||
+      /failed query|select\s+"|insert\s+into|update\s+"|delete\s+from|database_url|econnrefused|enotfound|relation\s+"|column\s+"/i.test(
+        err.message
+      );
+
+    if (looksInternal) {
+      console.error("[API Internal DB Error]", err);
+      return jsonError("Database service temporarily unavailable", 503);
+    }
+
+    if (err.message.startsWith("Unknown zoneId:")) {
+      return jsonError(err.message, 404);
+    }
+
+    console.error("[API Unexpected Error]", err);
+    return jsonError("Request could not be completed", 400);
   }
   return jsonError("Unexpected server error", 500);
 }
