@@ -3,7 +3,7 @@ import { Pool } from "pg";
 import * as schema from "./schema";
 
 declare global {
-  var __shomonnoyPool: Pool | undefined;
+  var __shomonnoyPool: Pool | undefined; 
 }
 
 function createPool(): Pool {
